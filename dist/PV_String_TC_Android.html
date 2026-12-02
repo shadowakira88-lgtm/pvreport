@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#171B21">
 <title>PV String T&amp;C </title>
-<script>window.__VERSION__ = "2.5.0"; window.__BUILD__ = 2612021631; window.__SWAPPING = false;</script>
+<script>window.__VERSION__ = "2.5.1"; window.__BUILD__ = 2612021659; window.__SWAPPING = false;</script>
 <script>
 /* Update bootstrap: if the app downloaded a newer build ("Update app" button), run that instead of the installed one.
    Data lives in IndexedDB of the same origin, so it is untouched. If the new build fails to start once, fall back automatically. */
@@ -744,6 +744,17 @@
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button class="btn-csv" id="camCancel" style="flex:1; min-height:46px;">Cancel</button>
     </div>
+  </div>
+</div>
+
+<!-- Attachment: view or download -->
+<div class="modal-backdrop hidden" id="fileActBackdrop">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head"><h2>Open file</h2></div>
+    <p id="fileActName" style="margin:0 0 12px; font-size:14px; line-height:1.4; word-break:break-all;"></p>
+    <button class="btn-act" id="fileActView" style="width:100%;margin-bottom:10px;">👁 View</button>
+    <button class="btn-act" id="fileActDl" style="width:100%;">⬇ Download (choose folder)</button>
+    <div style="display:flex; gap:8px; margin-top:16px;"><button class="btn-csv" id="fileActCancel" style="flex:1; min-height:46px;">Cancel</button></div>
   </div>
 </div>
 
@@ -1754,13 +1765,11 @@
         });
       });
       if(isImg) chip.querySelector("img").addEventListener("click", function(){ openImage(att.dataUrl); });
-      else chip.querySelector(".attach-file-icon").addEventListener("click", function(){
-        if(window.PVNative && window.PVNative.saveFile){
-          var m0 = /^data:([^;,]*)[^,]*,(.*)$/.exec(att.dataUrl || "");
-          if(m0){ window.PVNative.saveFile(att.name || "file", m0[1] || "application/octet-stream", m0[2]); return; }
-        }
-        var a = document.createElement("a"); a.href = att.dataUrl; a.download = att.name || "file"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      });
+      else{
+        var openIt = function(){ openAttachment(att); };
+        chip.querySelector(".attach-file-icon").addEventListener("click", openIt);
+        chip.querySelector(".attach-name").addEventListener("click", openIt);
+      }
       listEl.appendChild(chip);
     });
   }
@@ -2718,6 +2727,44 @@
   /* =====================================================================
      MODALS (module / inverter), CSV import-export, file helpers
      ===================================================================== */
+  /* ---------- Attachment (non-image): View or Download to a chosen folder ---------- */
+  function attParts(att){
+    var m = /^data:([^;,]*)[^,]*,(.*)$/.exec(att.dataUrl || "");
+    return m ? { mime: att.type || m[1] || "application/octet-stream", b64: m[2] } : null;
+  }
+  function attBlob(att){ return fetch(att.dataUrl).then(function(r){ return r.blob(); }); }
+  function openAttachment(att){
+    if(!att.dataUrl){ toast("File data is not on this device yet — sync first."); return; }
+    $("#fileActName").textContent = att.name || "file";
+    showModal("fileActBackdrop");
+    var done = function(){ hideModal("fileActBackdrop"); };
+    $("#fileActCancel").onclick = done;
+    $("#fileActView").onclick = function(){ done(); viewAttachment(att); };
+    $("#fileActDl").onclick = function(){ done(); downloadAttachmentAs(att); };
+  }
+  function viewAttachment(att){
+    var n = att.name || "file", pt = attParts(att);
+    if(window.PVNative && window.PVNative.viewFile && pt){ window.PVNative.viewFile(n, pt.mime, pt.b64); return; }
+    attBlob(att).then(function(b){
+      var url = URL.createObjectURL(b);
+      var w = window.open(url, "_blank");
+      if(!w){ var a = document.createElement("a"); a.href = url; a.target = "_blank"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    }).catch(function(){ toast("Could not open the file."); });
+  }
+  function downloadAttachmentAs(att){
+    var n = att.name || "file", pt = attParts(att);
+    if(window.PVNative && window.PVNative.saveFileAs && pt){ window.PVNative.saveFileAs(n, pt.mime, pt.b64); return; }
+    attBlob(att).then(function(b){
+      if(window.showDirectoryPicker){
+        return window.showDirectoryPicker({ mode: "readwrite" }).then(function(dir){
+          return dir.getFileHandle(n, { create: true }).then(function(fh){ return fh.createWritable(); })
+            .then(function(w){ return w.write(b).then(function(){ return w.close(); }); }).then(function(){ toast("Saved: " + n); });
+        }).catch(function(e){ if(e && e.name === "AbortError") return; downloadBlob(b, n); });
+      }
+      downloadBlob(b, n);
+    });
+  }
   /* Android APK wrapper exposes window.PVNative (saveFile / shareFile / print). In a browser it is absent. */
   function nativeB64(blob, cb){ var fr = new FileReader(); fr.onload = function(){ var r = String(fr.result); cb(r.substring(r.indexOf(",") + 1)); }; fr.readAsDataURL(blob); }
   function downloadBlob(blob, filename){

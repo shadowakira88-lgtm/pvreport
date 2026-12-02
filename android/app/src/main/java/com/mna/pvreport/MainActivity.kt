@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -29,6 +30,9 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var chooser: ValueCallback<Array<Uri>>? = null
     private var camUri: Uri? = null
+    private var pendingName = ""
+    private var pendingMime = ""
+    private var pendingBytes: ByteArray? = null
 
     private val host = "appassets.pvreport"
     private val home = "https://$host/index.html"
@@ -113,6 +117,19 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
         super.onActivityResult(req, res, data)
+        if (req == 12) {   // folder chosen for "Download (choose folder)"
+            val bytes = pendingBytes; pendingBytes = null
+            val tree = data?.data
+            if (res == RESULT_OK && tree != null && bytes != null) {
+                try {
+                    val dirUri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                    val doc = DocumentsContract.createDocument(contentResolver, dirUri, pendingMime, pendingName) ?: throw Exception("cannot create file")
+                    contentResolver.openOutputStream(doc)!!.use { it.write(bytes) }
+                    toast("Saved: $pendingName")
+                } catch (e: Exception) { toast("Could not save: ${e.message}") }
+            }
+            return
+        }
         val cb = chooser ?: return
         chooser = null
         var out: Array<Uri>? = null
@@ -164,6 +181,29 @@ class MainActivity : Activity() {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 runOnUiThread { try { startActivity(Intent.createChooser(i, safe)) } catch (e: ActivityNotFoundException) { toast("No app to share with") } }
             } catch (e: Exception) { toast("Could not share: ${e.message}") }
+        }
+
+        @JavascriptInterface
+        fun viewFile(name: String, mime: String, b64: String) {
+            try {
+                val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
+                val dir = File(cacheDir, "share").apply { mkdirs() }
+                val f = File(dir, safe)
+                f.writeBytes(Base64.decode(b64, Base64.DEFAULT))
+                val uri = FileProvider.getUriForFile(this@MainActivity, "com.mna.pvreport.files", f)
+                val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                runOnUiThread { try { startActivity(Intent.createChooser(i, safe)) } catch (e: ActivityNotFoundException) { toast("No app can open this file") } }
+            } catch (e: Exception) { toast("Could not open: ${e.message}") }
+        }
+
+        @JavascriptInterface
+        fun saveFileAs(name: String, mime: String, b64: String) {
+            try {
+                pendingName = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
+                pendingMime = mime
+                pendingBytes = Base64.decode(b64, Base64.DEFAULT)
+                runOnUiThread { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 12) }
+            } catch (e: Exception) { toast("Could not save: ${e.message}") }
         }
 
         @JavascriptInterface

@@ -1,5 +1,5 @@
 {
- "version": "2.5.0",
- "build": 2612021631,
- "notes": "Versi APK: simpan/kongsi fail & cetak PDF terus dari app. Update terus dari GitHub."
+ "version": "2.5.1",
+ "build": 2612021659,
+ "notes": "Tekan fail attachment: pilih View atau Download (pilih folder simpan). Versi APK: simpan/kongsi/cetak terus."
 }
