@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#171B21">
 <title>PV String T&amp;C Windows</title>
-<script>window.__VERSION__ = "2.4.0"; window.__BUILD__ = 2612021601; window.__SWAPPING = false;</script>
+<script>window.__VERSION__ = "2.5.0"; window.__BUILD__ = 2612021631; window.__SWAPPING = false;</script>
 <script>
 /* Update bootstrap: if the app downloaded a newer build ("Update app" button), run that instead of the installed one.
    Data lives in IndexedDB of the same origin, so it is untouched. If the new build fails to start once, fall back automatically. */
@@ -1755,6 +1755,10 @@
       });
       if(isImg) chip.querySelector("img").addEventListener("click", function(){ openImage(att.dataUrl); });
       else chip.querySelector(".attach-file-icon").addEventListener("click", function(){
+        if(window.PVNative && window.PVNative.saveFile){
+          var m0 = /^data:([^;,]*)[^,]*,(.*)$/.exec(att.dataUrl || "");
+          if(m0){ window.PVNative.saveFile(att.name || "file", m0[1] || "application/octet-stream", m0[2]); return; }
+        }
         var a = document.createElement("a"); a.href = att.dataUrl; a.download = att.name || "file"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
       });
       listEl.appendChild(chip);
@@ -2714,7 +2718,13 @@
   /* =====================================================================
      MODALS (module / inverter), CSV import-export, file helpers
      ===================================================================== */
+  /* Android APK wrapper exposes window.PVNative (saveFile / shareFile / print). In a browser it is absent. */
+  function nativeB64(blob, cb){ var fr = new FileReader(); fr.onload = function(){ var r = String(fr.result); cb(r.substring(r.indexOf(",") + 1)); }; fr.readAsDataURL(blob); }
   function downloadBlob(blob, filename){
+    if(window.PVNative && window.PVNative.saveFile){
+      nativeB64(blob, function(b64){ try{ window.PVNative.saveFile(filename, blob.type || "application/octet-stream", b64); }catch(e){ toast("Could not save the file."); } });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = filename;
@@ -2723,6 +2733,10 @@
   }
   function downloadTextFile(text, filename, mime){ downloadBlob(new Blob([text], { type: mime || "text/plain" }), filename); }
   function shareBlob(blob, filename, mime){
+    if(window.PVNative && window.PVNative.shareFile){
+      nativeB64(blob, function(b64){ try{ window.PVNative.shareFile(filename, mime || blob.type || "application/octet-stream", b64); }catch(e){ downloadBlob(blob, filename); } });
+      return;
+    }
     try{
       var file = new File([blob], filename, { type: mime || blob.type });
       if(navigator.canShare && navigator.canShare({ files: [file] })){
@@ -3954,7 +3968,7 @@
   function printReport(p){
     _oldTitle = document.title;
     document.title = (p.meta.site || "PV report") + " - T&C report";
-    try{ window.print(); }catch(e){ toast("Printing isn't available here — use a browser (Chrome) and “Print → Save as PDF”."); }
+    try{ if(window.PVNative && window.PVNative.print) window.PVNative.print(document.title); else window.print(); }catch(e){ toast("Printing isn't available here — use a browser (Chrome) and “Print → Save as PDF”."); }
     setTimeout(function(){ if(_oldTitle !== null){ document.title = _oldTitle; _oldTitle = null; } }, 1500);
   }
   window.addEventListener("afterprint", function(){ if(_oldTitle !== null){ document.title = _oldTitle; _oldTitle = null; } });

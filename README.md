@@ -11,3 +11,9 @@ Aplikasi laporan T&C string/inverter PV (offline). Android HTML + Windows HTML.
 1. Ubah `template/app.html`, naikkan `VERSION`.
 2. `python3 build.py "apa yang baru"`
 3. `git add -A && git commit && git push` — semua peranti dapat update bila tekan Check for update.
+
+## APK (Android)
+- `android/` — pembungkus WebView + icon. GitHub Actions (`.github/workflows/android.yml`) bina APK bertandatangan dan terbitkan di Releases.
+- Link muat turun terus: https://github.com/shadowakira88-lgtm/pvreport/releases/latest/download/PV_String_TC.apk
+- APK hanya perlu dibina semula bila `android/` berubah (atau Run workflow). Perubahan app biasa sampai melalui CHECK FOR UPDATE.
+- `android/keystore/pv.jks` = kunci tandatangan tetap supaya APK baru boleh dipasang atas yang lama (data kekal).
