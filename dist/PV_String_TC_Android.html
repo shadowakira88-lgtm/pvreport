@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#171B21">
 <title>PV String T&amp;C </title>
-<script>window.__VERSION__ = "2.5.1"; window.__BUILD__ = 2612021659; window.__SWAPPING = false;</script>
+<script>window.__VERSION__ = "2.6.0"; window.__BUILD__ = 2612021711; window.__SWAPPING = false;</script>
 <script>
 /* Update bootstrap: if the app downloaded a newer build ("Update app" button), run that instead of the installed one.
    Data lives in IndexedDB of the same origin, so it is untouched. If the new build fails to start once, fall back automatically. */
@@ -401,7 +401,9 @@
     padding:11px 16px; border-radius:12px; font-size:13px; max-width:90vw; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.3);
   }
   #lightboxBackdrop{align-items:center; z-index:80;}
-  #lightboxBackdrop img{max-width:94vw; max-height:88vh; border-radius:8px; background:#fff;}
+  #lightboxBackdrop{background:rgba(10,12,16,.92); touch-action:none; overflow:hidden;}
+  #lightboxBackdrop img{max-width:100vw; max-height:100vh; border-radius:0; background:#fff; touch-action:none; transform-origin:0 0; will-change:transform; user-select:none; -webkit-user-drag:none;}
+  #lbClose{position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); right:12px; z-index:2; width:44px; height:44px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font-size:20px;}
   #confirmBackdrop{z-index:85;} #filenamePromptBackdrop{z-index:84;}
 
   /* ================= REPORT PREVIEW / PRINT ================= */
@@ -752,14 +754,14 @@
   <div class="modal" style="max-width:400px;">
     <div class="modal-head"><h2>Open file</h2></div>
     <p id="fileActName" style="margin:0 0 12px; font-size:14px; line-height:1.4; word-break:break-all;"></p>
-    <button class="btn-act" id="fileActView" style="width:100%;margin-bottom:10px;">👁 View</button>
-    <button class="btn-act" id="fileActDl" style="width:100%;">⬇ Download (choose folder)</button>
+    <button class="btn-act" id="fileActView" style="width:100%;margin-bottom:10px;">View</button>
+    <button class="btn-act" id="fileActDl" style="width:100%;">Download (choose folder)</button>
     <div style="display:flex; gap:8px; margin-top:16px;"><button class="btn-csv" id="fileActCancel" style="flex:1; min-height:46px;">Cancel</button></div>
   </div>
 </div>
 
 <!-- Image viewer -->
-<div class="modal-backdrop hidden" id="lightboxBackdrop"><img id="lightboxImg" alt=""></div>
+<div class="modal-backdrop hidden" id="lightboxBackdrop"><button id="lbClose" aria-label="Close">✕</button><img id="lightboxImg" alt=""></div>
 
 <div id="toast" class="hidden"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -1745,9 +1747,81 @@
   }
   var FILE_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.dwg,.dxf";
 
+  /* ---------- Image viewer: pinch / double-tap / wheel zoom, drag to pan, Back closes ---------- */
+  var lb = { s: 1, x: 0, y: 0, w: 0, h: 0, pushed: false, pts: {}, d0: 0, s0: 1, cx: 0, cy: 0, lastTap: 0, moved: false };
+  function lbApply(){
+    var im = $("#lightboxImg");
+    if(lb.s <= 1.001){ lb.s = 1; lb.x = 0; lb.y = 0; }
+    else{
+      var vw = window.innerWidth, vh = window.innerHeight, iw = lb.w * lb.s, ih = lb.h * lb.s;
+      var bx = Math.max(0, (iw - vw) / 2), by = Math.max(0, (ih - vh) / 2);
+      lb.x = Math.min(bx, Math.max(-bx, lb.x)); lb.y = Math.min(by, Math.max(-by, lb.y));
+    }
+    im.style.transform = "translate(" + lb.x + "px," + lb.y + "px) scale(" + lb.s + ")";
+  }
+  function lbLayout(){
+    var im = $("#lightboxImg"); im.style.transform = "none";
+    var r = im.getBoundingClientRect(); lb.w = r.width; lb.h = r.height;
+    lb.ox = r.left; lb.oy = r.top;   // image centred by the flex backdrop; zoom around the screen centre of the image
+    im.style.transformOrigin = "50% 50%";
+    lbApply();
+  }
+  function lbZoomAt(ns, cx, cy){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    ns = Math.min(6, Math.max(1, ns));
+    var k = ns / lb.s, dx = cx - vw / 2 - lb.x, dy = cy - vh / 2 - lb.y;
+    lb.x -= dx * (k - 1); lb.y -= dy * (k - 1); lb.s = ns; lbApply();
+  }
   function openImage(src){
-    $("#lightboxImg").src = src;
+    var im = $("#lightboxImg");
+    lb.s = 1; lb.x = 0; lb.y = 0; lb.pts = {};
+    im.onload = lbLayout; im.src = src;
     showModal("lightboxBackdrop");
+    if(im.complete) lbLayout();
+    try{ if(!lb.pushed){ history.pushState({ pvLightbox: 1 }, ""); lb.pushed = true; } }catch(e){}
+  }
+  function closeImage(fromPop){
+    if($("#lightboxBackdrop").classList.contains("hidden") && !lb.pushed) return;
+    hideModal("lightboxBackdrop");
+    if(lb.pushed){ lb.pushed = false; if(!fromPop){ try{ history.back(); }catch(e){} } }
+  }
+  window.addEventListener("popstate", function(){ if(lb.pushed){ lb.pushed = false; hideModal("lightboxBackdrop"); } });
+  function bindLightbox(){
+    var bd = $("#lightboxBackdrop"), im = $("#lightboxImg");
+    $("#lbClose").addEventListener("click", function(e){ e.stopPropagation(); closeImage(); });
+    bd.addEventListener("click", function(e){ if(e.target === bd && !lb.moved) closeImage(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !bd.classList.contains("hidden")) closeImage(); });
+    bd.addEventListener("wheel", function(e){ e.preventDefault(); lbZoomAt(lb.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+    bd.addEventListener("pointerdown", function(e){
+      if(e.target === $("#lbClose")) return;
+      try{ bd.setPointerCapture(e.pointerId); }catch(x){}
+      lb.pts[e.pointerId] = { x: e.clientX, y: e.clientY }; lb.moved = false;
+      var ids = Object.keys(lb.pts);
+      if(ids.length === 2){ var a = lb.pts[ids[0]], b = lb.pts[ids[1]]; lb.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; lb.s0 = lb.s; }
+    });
+    bd.addEventListener("pointermove", function(e){
+      var p = lb.pts[e.pointerId]; if(!p) return;
+      var ids = Object.keys(lb.pts);
+      if(ids.length >= 2){
+        lb.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var a = lb.pts[ids[0]], b = lb.pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        lbZoomAt(lb.s0 * d / lb.d0, (a.x + b.x) / 2, (a.y + b.y) / 2); lb.moved = true;
+      }else if(lb.s > 1){
+        lb.x += e.clientX - p.x; lb.y += e.clientY - p.y; lb.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if(Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) > 2) lb.moved = true; lbApply();
+      }
+    });
+    function up(e){
+      var had = !!lb.pts[e.pointerId]; delete lb.pts[e.pointerId];
+      if(had && !lb.moved && e.target === im){
+        var now = Date.now();
+        if(now - lb.lastTap < 300){ lbZoomAt(lb.s > 1 ? 1 : 2.5, e.clientX, e.clientY); lb.lastTap = 0; }
+        else lb.lastTap = now;
+      }
+      if(Object.keys(lb.pts).length === 0) setTimeout(function(){ lb.moved = false; }, 50);
+    }
+    bd.addEventListener("pointerup", up); bd.addEventListener("pointercancel", up);
+    window.addEventListener("resize", function(){ if(!bd.classList.contains("hidden")) lbLayout(); });
   }
   function renderAttachList(listEl, holder, onChange){
     listEl.innerHTML = "";
@@ -2744,7 +2818,7 @@
   }
   function viewAttachment(att){
     var n = att.name || "file", pt = attParts(att);
-    if(window.PVNative && window.PVNative.viewFile && pt){ window.PVNative.viewFile(n, pt.mime, pt.b64); return; }
+    if(window.PVNative && pt){ toast("Opening…"); if(nativeSend("view", n, pt.mime, pt.b64)) return; }
     attBlob(att).then(function(b){
       var url = URL.createObjectURL(b);
       var w = window.open(url, "_blank");
@@ -2754,7 +2828,7 @@
   }
   function downloadAttachmentAs(att){
     var n = att.name || "file", pt = attParts(att);
-    if(window.PVNative && window.PVNative.saveFileAs && pt){ window.PVNative.saveFileAs(n, pt.mime, pt.b64); return; }
+    if(window.PVNative && pt){ if(nativeSend("saveAs", n, pt.mime, pt.b64)) return; }
     attBlob(att).then(function(b){
       if(window.showDirectoryPicker){
         return window.showDirectoryPicker({ mode: "readwrite" }).then(function(dir){
@@ -2765,11 +2839,27 @@
       downloadBlob(b, n);
     });
   }
+  /* Android APK wrapper exposes window.PVNative. Files go to it in chunks (big PDFs would fail as one string).
+     action: view | saveAs | save | share.  Older wrappers only have the direct methods, used as a fallback. */
+  function nativeSend(action, name, mime, b64){
+    var N = window.PVNative;
+    try{
+      if(N.startUpload && N.chunk && N.finish){
+        var id = N.startUpload(), CH = 524288;
+        for(var i = 0; i < b64.length; i += CH) N.chunk(id, b64.substring(i, i + CH));
+        N.finish(id, action, name, mime);
+        return true;
+      }
+      var fn = { view: "viewFile", saveAs: "saveFileAs", save: "saveFile", share: "shareFile" }[action];
+      if(N[fn]){ N[fn](name, mime, b64); return true; }
+    }catch(e){ toast("Could not hand the file to the app: " + ((e && e.message) || e)); return true; }
+    return false;
+  }
   /* Android APK wrapper exposes window.PVNative (saveFile / shareFile / print). In a browser it is absent. */
   function nativeB64(blob, cb){ var fr = new FileReader(); fr.onload = function(){ var r = String(fr.result); cb(r.substring(r.indexOf(",") + 1)); }; fr.readAsDataURL(blob); }
   function downloadBlob(blob, filename){
-    if(window.PVNative && window.PVNative.saveFile){
-      nativeB64(blob, function(b64){ try{ window.PVNative.saveFile(filename, blob.type || "application/octet-stream", b64); }catch(e){ toast("Could not save the file."); } });
+    if(window.PVNative){
+      nativeB64(blob, function(b64){ nativeSend("save", filename, blob.type || "application/octet-stream", b64); });
       return;
     }
     var url = URL.createObjectURL(blob);
@@ -2780,8 +2870,8 @@
   }
   function downloadTextFile(text, filename, mime){ downloadBlob(new Blob([text], { type: mime || "text/plain" }), filename); }
   function shareBlob(blob, filename, mime){
-    if(window.PVNative && window.PVNative.shareFile){
-      nativeB64(blob, function(b64){ try{ window.PVNative.shareFile(filename, mime || blob.type || "application/octet-stream", b64); }catch(e){ downloadBlob(blob, filename); } });
+    if(window.PVNative){
+      nativeB64(blob, function(b64){ nativeSend("share", filename, mime || blob.type || "application/octet-stream", b64); });
       return;
     }
     try{
@@ -4177,6 +4267,7 @@
       else open.classList.add("hidden");
     });
 
+    bindLightbox();
     $("#saveModuleBtn").addEventListener("click", saveModule);
     $("#saveInverterBtn").addEventListener("click", saveInverterModal);
     $("#confirmOk").addEventListener("click", function(){ closeConfirm(true); });

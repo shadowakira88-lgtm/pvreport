@@ -32,7 +32,7 @@ class MainActivity : Activity() {
     private var camUri: Uri? = null
     private var pendingName = ""
     private var pendingMime = ""
-    private var pendingBytes: ByteArray? = null
+    private var pendingFile: File? = null
 
     private val host = "appassets.pvreport"
     private val home = "https://$host/index.html"
@@ -118,16 +118,19 @@ class MainActivity : Activity() {
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
         super.onActivityResult(req, res, data)
         if (req == 12) {   // folder chosen for "Download (choose folder)"
-            val bytes = pendingBytes; pendingBytes = null
+            val src = pendingFile; pendingFile = null
             val tree = data?.data
-            if (res == RESULT_OK && tree != null && bytes != null) {
+            if (res == RESULT_OK && tree != null && src != null) {
                 try {
                     val dirUri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-                    val doc = DocumentsContract.createDocument(contentResolver, dirUri, pendingMime, pendingName) ?: throw Exception("cannot create file")
-                    contentResolver.openOutputStream(doc)!!.use { it.write(bytes) }
+                    val doc = DocumentsContract.createDocument(contentResolver, dirUri, pendingMime, pendingName) ?: throw Exception("cannot create the file in that folder")
+                    contentResolver.openOutputStream(doc)!!.use { o -> src.inputStream().use { it.copyTo(o) } }
                     toast("Saved: $pendingName")
-                } catch (e: Exception) { toast("Could not save: ${e.message}") }
-            }
+                } catch (e: Exception) {
+                    alert("Could not save in that folder", "${e.message}\n\nChoose another folder (not the root of storage or the Download folder itself on some phones).", false)
+                }
+            } else toast("Download cancelled")
+            src?.delete()
             return
         }
         val cb = chooser ?: return
@@ -152,58 +155,93 @@ class MainActivity : Activity() {
 
     private fun toast(t: String) = runOnUiThread { Toast.makeText(this, t, Toast.LENGTH_LONG).show() }
 
+    private fun safeName(n: String) = n.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
+
+    private fun alert(title: String, msg: String, settings: Boolean = true) = runOnUiThread {
+        val b = android.app.AlertDialog.Builder(this).setTitle(title).setMessage(msg).setPositiveButton("OK", null)
+        if (settings) b.setNegativeButton("Open app settings") { _, _ ->
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            } catch (e: Exception) { }
+        }
+        b.show()
+    }
+
+    /** Copy a finished upload into Downloads (no permission needed on Android 10+). */
+    private fun copyToDownloads(src: File, name: String, mime: String): Boolean {
+        return try {
+            val v = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                put(MediaStore.Downloads.MIME_TYPE, mime)
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw Exception("Downloads is not available")
+            contentResolver.openOutputStream(uri)!!.use { o -> src.inputStream().use { it.copyTo(o) } }
+            toast("Saved to Downloads: $name")
+            true
+        } catch (e: Exception) {
+            alert("Could not save the file", "${e.message}\n\nIf storage access is blocked for this app, open app settings and allow Files / Storage, then try again.")
+            false
+        }
+    }
+
     inner class Native {
         @JavascriptInterface
-        fun saveFile(name: String, mime: String, b64: String) {
+        fun startUpload(): String {
+            val dir = File(cacheDir, "up").apply { mkdirs() }
+            dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 3600_000 }?.forEach { it.delete() }
+            val id = "u${System.nanoTime()}"
+            File(dir, id).writeBytes(ByteArray(0))
+            return id
+        }
+
+        @JavascriptInterface
+        fun chunk(id: String, b64: String) {
+            File(File(cacheDir, "up"), id.replace("/", "")).appendBytes(Base64.decode(b64, Base64.DEFAULT))
+        }
+
+        @JavascriptInterface
+        fun finish(id: String, action: String, name: String, mime: String) {
+            val tmp = File(File(cacheDir, "up"), id.replace("/", ""))
+            val safe = safeName(name)
             try {
-                val bytes = Base64.decode(b64, Base64.DEFAULT)
-                val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
-                val v = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, safe)
-                    put(MediaStore.Downloads.MIME_TYPE, mime)
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                when (action) {
+                    "view", "share" -> {
+                        val dir = File(cacheDir, "share").apply { mkdirs() }
+                        val f = File(dir, safe); tmp.copyTo(f, overwrite = true); tmp.delete()
+                        val uri = FileProvider.getUriForFile(this@MainActivity, "com.mna.pvreport.files", f)
+                        if (action == "view") {
+                            // Plain VIEW intent: Android's own app list appears with "Just once / Always".
+                            val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            i.clipData = android.content.ClipData.newRawUri("", uri)
+                            runOnUiThread {
+                                try { startActivity(i) }
+                                catch (e: ActivityNotFoundException) {
+                                    alert("No app can open this file", "Install an app that can open \"$safe\" (for example a PDF viewer), or use Download to save it instead.", false)
+                                } catch (e: Exception) { alert("Could not open the file", e.message ?: "unknown error") }
+                            }
+                        } else {
+                            val i = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            runOnUiThread { try { startActivity(Intent.createChooser(i, safe)) } catch (e: Exception) { alert("No app to share with", e.message ?: "", false) } }
+                        }
+                    }
+                    "save" -> { copyToDownloads(tmp, safe, mime); tmp.delete() }
+                    "saveAs" -> {
+                        pendingFile = tmp; pendingName = safe; pendingMime = mime
+                        runOnUiThread {
+                            try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 12) }
+                            catch (e: Exception) {
+                                // No folder picker on this phone: fall back to Downloads and say so.
+                                val ok = copyToDownloads(tmp, safe, mime); tmp.delete(); pendingFile = null
+                                if (ok) alert("Folder picker not available", "This phone has no folder picker, so the file was saved to the Downloads folder instead.", false)
+                            }
+                        }
+                    }
+                    else -> alert("Unknown action", action, false)
                 }
-                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw Exception("no uri")
-                contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
-                toast("Saved to Downloads: $safe")
-            } catch (e: Exception) { toast("Could not save: ${e.message}") }
-        }
-
-        @JavascriptInterface
-        fun shareFile(name: String, mime: String, b64: String) {
-            try {
-                val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
-                val dir = File(cacheDir, "share").apply { mkdirs() }
-                val f = File(dir, safe)
-                f.writeBytes(Base64.decode(b64, Base64.DEFAULT))
-                val uri = FileProvider.getUriForFile(this@MainActivity, "com.mna.pvreport.files", f)
-                val i = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                runOnUiThread { try { startActivity(Intent.createChooser(i, safe)) } catch (e: ActivityNotFoundException) { toast("No app to share with") } }
-            } catch (e: Exception) { toast("Could not share: ${e.message}") }
-        }
-
-        @JavascriptInterface
-        fun viewFile(name: String, mime: String, b64: String) {
-            try {
-                val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
-                val dir = File(cacheDir, "share").apply { mkdirs() }
-                val f = File(dir, safe)
-                f.writeBytes(Base64.decode(b64, Base64.DEFAULT))
-                val uri = FileProvider.getUriForFile(this@MainActivity, "com.mna.pvreport.files", f)
-                val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                runOnUiThread { try { startActivity(Intent.createChooser(i, safe)) } catch (e: ActivityNotFoundException) { toast("No app can open this file") } }
-            } catch (e: Exception) { toast("Could not open: ${e.message}") }
-        }
-
-        @JavascriptInterface
-        fun saveFileAs(name: String, mime: String, b64: String) {
-            try {
-                pendingName = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "file" }
-                pendingMime = mime
-                pendingBytes = Base64.decode(b64, Base64.DEFAULT)
-                runOnUiThread { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 12) }
-            } catch (e: Exception) { toast("Could not save: ${e.message}") }
+            } catch (e: Exception) { alert("Something went wrong", e.message ?: "unknown error") }
         }
 
         @JavascriptInterface
