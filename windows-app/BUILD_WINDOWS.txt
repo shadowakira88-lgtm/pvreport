@@ -1,0 +1,7 @@
+Cara bina PV String TC.exe (sekali sahaja, di PC Windows yang ada Node.js):
+1. Install Node.js LTS dari nodejs.org
+2. Buka Command Prompt dalam folder ini:  npm install
+3. npm run build
+4. Fail .exe (portable + installer) ada dalam folder "dist"
+Nak cuba tanpa bina:  npm start
+Atau paling mudah: buka PV_String_TC_Windows.html dalam Chrome/Edge -> menu -> "Install app" / "Add to desktop".
