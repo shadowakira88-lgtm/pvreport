@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#171B21">
 <title>PV String T&amp;C Windows</title>
-<script>window.__VERSION__ = "2.2.0"; window.__BUILD__ = 2611131200; window.__SWAPPING = false;</script>
+<script>try{var __th=JSON.parse(localStorage.getItem("pv_theme")||"null");if(__th){var __s=document.documentElement.style;__s.setProperty("--accent",__th.a);__s.setProperty("--accent-deep",__th.d);__s.setProperty("--accent-soft",__th.s);}}catch(e){}</script>
+<script>window.__VERSION__ = "2.7.0"; window.__BUILD__ = 2612021725; window.__SWAPPING = false;</script>
 <script>
 /* Update bootstrap: if the app downloaded a newer build ("Update app" button), run that instead of the installed one.
    Data lives in IndexedDB of the same origin, so it is untouched. If the new build fails to start once, fall back automatically. */
@@ -35,9 +36,9 @@
     --line:#E3DECF;
     --text:#1B1F24;
     --muted:#726E60;
-    --accent:#E8590C;
-    --accent-deep:#B8430A;
-    --accent-soft:#FBE3D2;
+    --accent:#1F6FD8;
+    --accent-deep:#1553A8;
+    --accent-soft:#D8E7FB;
     --ok:#147A5A;
     --ok-soft:#DEF3EA;
     --bad:#C1272D;
@@ -401,7 +402,13 @@
     padding:11px 16px; border-radius:12px; font-size:13px; max-width:90vw; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.3);
   }
   #lightboxBackdrop{align-items:center; z-index:80;}
-  #lightboxBackdrop img{max-width:94vw; max-height:88vh; border-radius:8px; background:#fff;}
+  #lightboxBackdrop{background:rgba(10,12,16,.92); touch-action:none; overflow:hidden;}
+  #lightboxBackdrop img{max-width:100vw; max-height:100vh; border-radius:0; background:#fff; touch-action:none; transform-origin:0 0; will-change:transform; user-select:none; -webkit-user-drag:none;}
+  .theme-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .theme-sw{display:flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); font-weight:700; font-size:13px;}
+  .theme-sw.on{border-color:var(--accent); background:var(--accent-soft);}
+  .theme-dot{width:18px; height:18px; border-radius:50%; display:inline-block;}
+  #lbClose{position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); right:12px; z-index:2; width:44px; height:44px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font-size:20px;}
   #confirmBackdrop{z-index:85;} #filenamePromptBackdrop{z-index:84;}
 
   /* ================= REPORT PREVIEW / PRINT ================= */
@@ -583,7 +590,7 @@
 
   #confirmMsg{white-space:pre-line;}
 
-  /* Windows: version + UPDATE APP at the bottom of the sidebar */
+  /* Windows: version + CHECK FOR UPDATE at the bottom of the sidebar */
   .sb-foot{margin-top:auto; padding:12px 4px 4px; display:flex; flex-direction:column; gap:8px; border-top:1px solid rgba(255,255,255,.12);}
   .sb-ver{font-size:11px; color:#A9A698;}
   .sb-upd{border:1.5px solid var(--accent); background:transparent; color:#fff; border-radius:10px; font-weight:800; font-size:12.5px; letter-spacing:.04em; padding:10px; cursor:pointer;}
@@ -729,8 +736,37 @@
   </div>
 </div>
 
+<!-- Take photo: camera or Thermal Snap -->
+<div class="modal-backdrop hidden" id="camBackdrop">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head"><h2 id="camTitle">Take photo</h2></div>
+    <div id="camChoose">
+      <button class="btn-act cam-opt" id="camCamera" style="width:100%;margin-bottom:10px;">📷 Camera</button>
+      <button class="btn-act cam-opt" id="camThermal" style="width:100%;">🌡 Thermal Snap</button>
+    </div>
+    <div id="camThermalBox" class="hidden">
+      <p id="camStatus" style="margin:0 0 6px; font-size:14px; line-height:1.45;"></p>
+      <button class="btn-csv" id="camGallery" style="width:100%;margin-top:8px;">Choose a photo from gallery instead</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:16px;">
+      <button class="btn-csv" id="camCancel" style="flex:1; min-height:46px;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Attachment: view or download -->
+<div class="modal-backdrop hidden" id="fileActBackdrop">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head"><h2>Open file</h2></div>
+    <p id="fileActName" style="margin:0 0 12px; font-size:14px; line-height:1.4; word-break:break-all;"></p>
+    <button class="btn-act" id="fileActView" style="width:100%;margin-bottom:10px;">View</button>
+    <button class="btn-act" id="fileActDl" style="width:100%;">Download (choose folder)</button>
+    <div style="display:flex; gap:8px; margin-top:16px;"><button class="btn-csv" id="fileActCancel" style="flex:1; min-height:46px;">Cancel</button></div>
+  </div>
+</div>
+
 <!-- Image viewer -->
-<div class="modal-backdrop hidden" id="lightboxBackdrop"><img id="lightboxImg" alt=""></div>
+<div class="modal-backdrop hidden" id="lightboxBackdrop"><button id="lbClose" aria-label="Close">✕</button><img id="lightboxImg" alt=""></div>
 
 <div id="toast" class="hidden"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -1155,6 +1191,7 @@
     if(!a.sync.cfg) a.sync.cfg = {};
     if(!a.upd) a.upd = null;
     if(!a.syncMeta) a.syncMeta = {};
+    if(!a.syncHash) a.syncHash = {};
     if(!a.tombstones) a.tombstones = {};
     if(a.settingsUpdated === undefined) a.settingsUpdated = 0;
     if(a.settingsSynced === undefined) a.settingsSynced = 0;
@@ -1270,6 +1307,26 @@
     updateIndexEntry(p);
     dirtyProj[p.id] = true; appDirty = true;
     return flush();
+  }
+  /* a project that was created but never filled in is not kept ("Untitled project") */
+  function projectIsEmpty(p){
+    var m = p.meta || {};
+    var blank = ["client","site","project","projectType","installStart","installComplete","installCompany","installName","installContact"].every(function(k){ return !String(m[k] || "").trim(); });
+    var rel = p.reliabilityTest || {};
+    return blank && !(p.inverters || []).length && !(m.attachments || []).length && !((rel.days || []).length);
+  }
+  function pruneEmptyProjects(){
+    var open = parseHash().pid;
+    var cand = app.projects.filter(function(e){ return e.id !== open && !e.name && !e.ref && !e.nInv; });
+    return Promise.all(cand.map(function(e){
+      return loadProject(e.id).then(function(p){
+        if(!p || !projectIsEmpty(p)) return false;
+        if(app.syncMeta[e.id] !== undefined || (app.syncHash && app.syncHash[e.id])) return deleteProject(e.id).then(function(){ return true; });   // already on the server: tell it too
+        delete projects[e.id]; delete dirtyProj[e.id]; delete app.tombstones[e.id];
+        app.projects = app.projects.filter(function(x){ return x.id !== e.id; }); appDirty = true;
+        return Store.del(PROJ_PREFIX + e.id).then(function(){ return true; });
+      });
+    })).then(function(r){ var n = r.filter(Boolean).length; return n ? flush().then(function(){ return n; }) : 0; });
   }
   function deleteProject(id){
     delete projects[id]; delete dirtyProj[id];
@@ -1695,9 +1752,81 @@
   }
   var FILE_ACCEPT = "image/*,.pdf,.doc,.docx,.xls,.xlsx,.dwg,.dxf";
 
+  /* ---------- Image viewer: pinch / double-tap / wheel zoom, drag to pan, Back closes ---------- */
+  var lb = { s: 1, x: 0, y: 0, w: 0, h: 0, pushed: false, pts: {}, d0: 0, s0: 1, cx: 0, cy: 0, lastTap: 0, moved: false };
+  function lbApply(){
+    var im = $("#lightboxImg");
+    if(lb.s <= 1.001){ lb.s = 1; lb.x = 0; lb.y = 0; }
+    else{
+      var vw = window.innerWidth, vh = window.innerHeight, iw = lb.w * lb.s, ih = lb.h * lb.s;
+      var bx = Math.max(0, (iw - vw) / 2), by = Math.max(0, (ih - vh) / 2);
+      lb.x = Math.min(bx, Math.max(-bx, lb.x)); lb.y = Math.min(by, Math.max(-by, lb.y));
+    }
+    im.style.transform = "translate(" + lb.x + "px," + lb.y + "px) scale(" + lb.s + ")";
+  }
+  function lbLayout(){
+    var im = $("#lightboxImg"); im.style.transform = "none";
+    var r = im.getBoundingClientRect(); lb.w = r.width; lb.h = r.height;
+    lb.ox = r.left; lb.oy = r.top;   // image centred by the flex backdrop; zoom around the screen centre of the image
+    im.style.transformOrigin = "50% 50%";
+    lbApply();
+  }
+  function lbZoomAt(ns, cx, cy){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    ns = Math.min(6, Math.max(1, ns));
+    var k = ns / lb.s, dx = cx - vw / 2 - lb.x, dy = cy - vh / 2 - lb.y;
+    lb.x -= dx * (k - 1); lb.y -= dy * (k - 1); lb.s = ns; lbApply();
+  }
   function openImage(src){
-    $("#lightboxImg").src = src;
+    var im = $("#lightboxImg");
+    lb.s = 1; lb.x = 0; lb.y = 0; lb.pts = {};
+    im.onload = lbLayout; im.src = src;
     showModal("lightboxBackdrop");
+    if(im.complete) lbLayout();
+    try{ if(!lb.pushed){ history.pushState({ pvLightbox: 1 }, ""); lb.pushed = true; } }catch(e){}
+  }
+  function closeImage(fromPop){
+    if($("#lightboxBackdrop").classList.contains("hidden") && !lb.pushed) return;
+    hideModal("lightboxBackdrop");
+    if(lb.pushed){ lb.pushed = false; if(!fromPop){ try{ history.back(); }catch(e){} } }
+  }
+  window.addEventListener("popstate", function(){ if(lb.pushed){ lb.pushed = false; hideModal("lightboxBackdrop"); } });
+  function bindLightbox(){
+    var bd = $("#lightboxBackdrop"), im = $("#lightboxImg");
+    $("#lbClose").addEventListener("click", function(e){ e.stopPropagation(); closeImage(); });
+    bd.addEventListener("click", function(e){ if(e.target === bd && !lb.moved) closeImage(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !bd.classList.contains("hidden")) closeImage(); });
+    bd.addEventListener("wheel", function(e){ e.preventDefault(); lbZoomAt(lb.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+    bd.addEventListener("pointerdown", function(e){
+      if(e.target === $("#lbClose")) return;
+      try{ bd.setPointerCapture(e.pointerId); }catch(x){}
+      lb.pts[e.pointerId] = { x: e.clientX, y: e.clientY }; lb.moved = false;
+      var ids = Object.keys(lb.pts);
+      if(ids.length === 2){ var a = lb.pts[ids[0]], b = lb.pts[ids[1]]; lb.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; lb.s0 = lb.s; }
+    });
+    bd.addEventListener("pointermove", function(e){
+      var p = lb.pts[e.pointerId]; if(!p) return;
+      var ids = Object.keys(lb.pts);
+      if(ids.length >= 2){
+        lb.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var a = lb.pts[ids[0]], b = lb.pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        lbZoomAt(lb.s0 * d / lb.d0, (a.x + b.x) / 2, (a.y + b.y) / 2); lb.moved = true;
+      }else if(lb.s > 1){
+        lb.x += e.clientX - p.x; lb.y += e.clientY - p.y; lb.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if(Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) > 2) lb.moved = true; lbApply();
+      }
+    });
+    function up(e){
+      var had = !!lb.pts[e.pointerId]; delete lb.pts[e.pointerId];
+      if(had && !lb.moved && e.target === im){
+        var now = Date.now();
+        if(now - lb.lastTap < 300){ lbZoomAt(lb.s > 1 ? 1 : 2.5, e.clientX, e.clientY); lb.lastTap = 0; }
+        else lb.lastTap = now;
+      }
+      if(Object.keys(lb.pts).length === 0) setTimeout(function(){ lb.moved = false; }, 50);
+    }
+    bd.addEventListener("pointerup", up); bd.addEventListener("pointercancel", up);
+    window.addEventListener("resize", function(){ if(!bd.classList.contains("hidden")) lbLayout(); });
   }
   function renderAttachList(listEl, holder, onChange){
     listEl.innerHTML = "";
@@ -1715,9 +1844,11 @@
         });
       });
       if(isImg) chip.querySelector("img").addEventListener("click", function(){ openImage(att.dataUrl); });
-      else chip.querySelector(".attach-file-icon").addEventListener("click", function(){
-        var a = document.createElement("a"); a.href = att.dataUrl; a.download = att.name || "file"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      });
+      else{
+        var openIt = function(){ openAttachment(att); };
+        chip.querySelector(".attach-file-icon").addEventListener("click", openIt);
+        chip.querySelector(".attach-name").addEventListener("click", openIt);
+      }
       listEl.appendChild(chip);
     });
   }
@@ -1730,7 +1861,7 @@
     function refresh(){ renderAttachList(list, holder, onChange); }
     function after(){ refresh(); if(onChange) onChange(); }
     var cam = wrap.querySelector('[data-r="cam"]');
-    if(cam) cam.addEventListener("click", function(){ pickFiles({ camera:true, accept:"image/*" }, function(f){ addFilesTo(holder, f, after); }); });
+    if(cam) cam.addEventListener("click", function(){ takePhoto(holder, after); });
     wrap.querySelector('[data-r="file"]').addEventListener("click", function(){ pickFiles({ multiple:true, accept:FILE_ACCEPT }, function(f){ addFilesTo(holder, f, after); }); });
     refresh();
     return wrap;
@@ -1829,7 +1960,7 @@
       h += '</div>';
     }
     h += '<div class="sb-foot"><div class="sb-ver">v' + esc(window.__VERSION__ || "?") + ' · build ' + curBuild() + (runningDownloaded() ? ' · updated' : '') + '</div>' +
-      '<button class="sb-upd" id="updBtn">⟳ UPDATE APP</button>' + (runningDownloaded() ? '<button class="sb-back" id="updBack">Use installed version</button>' : '') + '</div>';
+      '<button class="sb-upd" id="updBtn">⟳ CHECK FOR UPDATE</button>' + (runningDownloaded() ? '<button class="sb-back" id="updBack">Use installed version</button>' : '') + '</div>';
     sb.innerHTML = h;
     bindUpdateCard(sb);
   }
@@ -1840,7 +1971,7 @@
   function buildMenu(){
     var r = parseHash();
     menuActions = [];
-    menuActions.push({ label: "⟳  Update app", fn: updateApp });
+    menuActions.push({ label: "⟳  Check for update", fn: updateApp });
     if(!r.pid){
       menuActions.push({ label: "💾  Backup all data (.json)", fn: backupAll });
       menuActions.push({ label: "⭱  Restore / import file (.json)", fn: function(){ $("#importFile").click(); } });
@@ -1910,6 +2041,7 @@
 
   /* ---------------- HOME ---------------- */
   PAGES.home = function(root){
+    pruneEmptyProjects().then(function(n){ if(n && parseHash().page === "home") render(); });
     root.innerHTML =
       '<section class="card header-card">' +
         '<div class="logo-upload" id="logoBox">' + (app.logo ? '<img src="' + app.logo + '" alt="Logo">' : '<span>+ LOGO</span>') + '</div>' +
@@ -2674,7 +2806,67 @@
   /* =====================================================================
      MODALS (module / inverter), CSV import-export, file helpers
      ===================================================================== */
+  /* ---------- Attachment (non-image): View or Download to a chosen folder ---------- */
+  function attParts(att){
+    var m = /^data:([^;,]*)[^,]*,(.*)$/.exec(att.dataUrl || "");
+    return m ? { mime: att.type || m[1] || "application/octet-stream", b64: m[2] } : null;
+  }
+  function attBlob(att){ return fetch(att.dataUrl).then(function(r){ return r.blob(); }); }
+  function openAttachment(att){
+    if(!att.dataUrl){ toast("File data is not on this device yet — sync first."); return; }
+    $("#fileActName").textContent = att.name || "file";
+    showModal("fileActBackdrop");
+    var done = function(){ hideModal("fileActBackdrop"); };
+    $("#fileActCancel").onclick = done;
+    $("#fileActView").onclick = function(){ done(); viewAttachment(att); };
+    $("#fileActDl").onclick = function(){ done(); downloadAttachmentAs(att); };
+  }
+  function viewAttachment(att){
+    var n = att.name || "file", pt = attParts(att);
+    if(window.PVNative && pt){ toast("Opening…"); if(nativeSend("view", n, pt.mime, pt.b64)) return; }
+    attBlob(att).then(function(b){
+      var url = URL.createObjectURL(b);
+      var w = window.open(url, "_blank");
+      if(!w){ var a = document.createElement("a"); a.href = url; a.target = "_blank"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    }).catch(function(){ toast("Could not open the file."); });
+  }
+  function downloadAttachmentAs(att){
+    var n = att.name || "file", pt = attParts(att);
+    if(window.PVNative && pt){ if(nativeSend("saveAs", n, pt.mime, pt.b64)) return; }
+    attBlob(att).then(function(b){
+      if(window.showDirectoryPicker){
+        return window.showDirectoryPicker({ mode: "readwrite" }).then(function(dir){
+          return dir.getFileHandle(n, { create: true }).then(function(fh){ return fh.createWritable(); })
+            .then(function(w){ return w.write(b).then(function(){ return w.close(); }); }).then(function(){ toast("Saved: " + n); });
+        }).catch(function(e){ if(e && e.name === "AbortError") return; downloadBlob(b, n); });
+      }
+      downloadBlob(b, n);
+    });
+  }
+  /* Android APK wrapper exposes window.PVNative. Files go to it in chunks (big PDFs would fail as one string).
+     action: view | saveAs | save | share.  Older wrappers only have the direct methods, used as a fallback. */
+  function nativeSend(action, name, mime, b64){
+    var N = window.PVNative;
+    try{
+      if(N.startUpload && N.chunk && N.finish){
+        var id = N.startUpload(), CH = 524288;
+        for(var i = 0; i < b64.length; i += CH) N.chunk(id, b64.substring(i, i + CH));
+        N.finish(id, action, name, mime);
+        return true;
+      }
+      var fn = { view: "viewFile", saveAs: "saveFileAs", save: "saveFile", share: "shareFile" }[action];
+      if(N[fn]){ N[fn](name, mime, b64); return true; }
+    }catch(e){ toast("Could not hand the file to the app: " + ((e && e.message) || e)); return true; }
+    return false;
+  }
+  /* Android APK wrapper exposes window.PVNative (saveFile / shareFile / print). In a browser it is absent. */
+  function nativeB64(blob, cb){ var fr = new FileReader(); fr.onload = function(){ var r = String(fr.result); cb(r.substring(r.indexOf(",") + 1)); }; fr.readAsDataURL(blob); }
   function downloadBlob(blob, filename){
+    if(window.PVNative){
+      nativeB64(blob, function(b64){ nativeSend("save", filename, blob.type || "application/octet-stream", b64); });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = filename;
@@ -2683,6 +2875,10 @@
   }
   function downloadTextFile(text, filename, mime){ downloadBlob(new Blob([text], { type: mime || "text/plain" }), filename); }
   function shareBlob(blob, filename, mime){
+    if(window.PVNative){
+      nativeB64(blob, function(b64){ nativeSend("share", filename, mime || blob.type || "application/octet-stream", b64); });
+      return;
+    }
     try{
       var file = new File([blob], filename, { type: mime || blob.type });
       if(navigator.canShare && navigator.canShare({ files: [file] })){
@@ -3296,17 +3492,33 @@
       .catch(function(e){ if(e.status === 404){ a.missing = true; stats.missing++; } else throw e; });
   }
 
+  /* content signature of a project (ignores timestamps, photo data, key order) so a project that was only
+     opened or touched is not mistaken for a real edit — this is what used to create "(other device)" copies */
+  function canon(v){
+    if(v === null || typeof v !== "object") return JSON.stringify(v);
+    if(Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    return "{" + Object.keys(v).sort().filter(function(k){ return k !== "dataUrl" && k !== "remote" && k !== "missing" && v[k] !== undefined; })
+      .map(function(k){ return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
+  }
+  function projSig(p){
+    var c = Object.assign({}, p); delete c.updated;
+    var s = canon(c), h = 5381;
+    for(var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+    return s.length + ":" + h;
+  }
+  function plainCopy(x){ return JSON.parse(JSON.stringify(x)); }
+
   /* ---------- per-project operations ---------- */
   function isOpen(id){ return parseHash().pid === id; }
   function pushProject(id, stats){
     return loadProject(id).then(function(p){
       if(!p) return;
-      var ver = p.updated;
+      var ver = p.updated, sig = projSig(p);
       return seq(holderAtts(p), function(a){ return uploadAtt(p.id, a); }).then(function(){
         var copy = JSON.parse(JSON.stringify(p, function(k, v){ return k === "dataUrl" ? undefined : v; }));
         eachHolder(copy, function(h){ (h.attachments || []).forEach(function(a){ a.remote = true; }); });
         return A(function(){ return PV().putProject(p.id, copy, ver, false); });
-      }).then(function(){ app.syncMeta[id] = ver; stats.up++; return Store.set(PROJ_PREFIX + id, p); });
+      }).then(function(){ app.syncMeta[id] = ver; app.syncHash[id] = sig; stats.up++; return Store.set(PROJ_PREFIX + id, p); });
     });
   }
   function pushDeleted(id, ts){
@@ -3324,15 +3536,30 @@
           resetRemoteFlags(p);
           stats.conflict++; Sync.again = true;
         } else {
-          p.updated = row.updated; app.syncMeta[id] = row.updated; stats.down++;
+          p.updated = row.updated; app.syncMeta[id] = row.updated; app.syncHash[id] = projSig(p); stats.down++;
         }
         projects[p.id] = p; updateIndexEntry(p);
         return Store.set(PROJ_PREFIX + p.id, p);
       });
     });
   }
+  /* both sides look changed: compare the real content before deciding it is a conflict */
+  function resolveBoth(id, stats){
+    return Promise.all([ loadProject(id), A(function(){ return PV().getProject(id); }) ]).then(function(x){
+      var p = x[0], row = x[1];
+      if(!p || !row || !row.data) return pushProject(id, stats);
+      var lh = projSig(p), rh = projSig(normalizeProject(plainCopy(row.data))), base = app.syncHash[id];
+      if(lh === rh){                       // same content, only the timestamp differs
+        p.updated = row.updated; app.syncMeta[id] = row.updated; app.syncHash[id] = lh; updateIndexEntry(p);
+        return Store.set(PROJ_PREFIX + id, p);
+      }
+      if(base && base === lh) return isOpen(id) ? Promise.resolve() : pullProject(id, false, stats);   // only the other device really changed it
+      if(base && base === rh) return pushProject(id, stats);                                          // only this device really changed it
+      return pullProject(id, true, stats).then(function(){ return pushProject(id, stats); });          // both really changed it
+    });
+  }
   function removeLocal(id, stats){
-    delete projects[id]; delete app.syncMeta[id];
+    delete projects[id]; delete app.syncMeta[id]; delete app.syncHash[id];
     app.projects = app.projects.filter(function(e){ return e.id !== id; });
     stats.del++;
     return Store.del(PROJ_PREFIX + id);
@@ -3350,11 +3577,46 @@
       if(loc.updated <= r.updated) return isOpen(id) ? Promise.resolve() : removeLocal(id, stats);
       return pushProject(id, stats);
     }
-    if(loc.updated === r.updated){ app.syncMeta[id] = r.updated; return Promise.resolve(); }
+    if(loc.updated === r.updated){
+      app.syncMeta[id] = r.updated;
+      if(app.syncHash[id]) return Promise.resolve();
+      return Store.get(PROJ_PREFIX + id).then(function(raw){ if(raw) app.syncHash[id] = projSig(normalizeProject(raw)); });
+    }
     var lc = loc.updated > meta, rc = r.updated > meta;
-    if(lc && rc) return pullProject(id, true, stats).then(function(){ return pushProject(id, stats); });
+    if(lc && rc) return resolveBoth(id, stats);
     if(rc || (!lc && r.updated > loc.updated)) return isOpen(id) ? Promise.resolve() : pullProject(id, false, stats);
     return pushProject(id, stats);
+  }
+
+  /* ---------- Colour theme (device setting, default blue) ---------- */
+  var THEMES = [
+    { k: "blue",   n: "Blue",   a: "#1F6FD8", d: "#1553A8", s: "#D8E7FB" },
+    { k: "teal",   n: "Teal",   a: "#0E8A8A", d: "#096767", s: "#D3F0EE" },
+    { k: "green",  n: "Green",  a: "#1F8A4C", d: "#176B3A", s: "#D9F1E2" },
+    { k: "purple", n: "Purple", a: "#6B4FC8", d: "#523BA0", s: "#E6DFF8" },
+    { k: "red",    n: "Red",    a: "#C8333A", d: "#9C2429", s: "#F8DDDF" },
+    { k: "orange", n: "Orange", a: "#E8590C", d: "#B8430A", s: "#FBE3D2" },
+    { k: "slate",  n: "Slate",  a: "#475569", d: "#334155", s: "#E2E8F0" }
+  ];
+  function themeOf(k){ for(var i = 0; i < THEMES.length; i++) if(THEMES[i].k === k) return THEMES[i]; return THEMES[0]; }
+  function applyTheme(k){
+    var t = themeOf(k), st = document.documentElement.style;
+    st.setProperty("--accent", t.a); st.setProperty("--accent-deep", t.d); st.setProperty("--accent-soft", t.s);
+    try{ localStorage.setItem("pv_theme", JSON.stringify({ a: t.a, d: t.d, s: t.s })); }catch(e){}
+  }
+  function themeCardHTML(){
+    var cur = themeOf(app && app.theme).k;
+    return '<section class="card"><div class="sum-title" style="margin-bottom:10px;">Colour theme</div>' +
+      '<div class="theme-row">' + THEMES.map(function(t){
+        return '<button type="button" class="theme-sw' + (t.k === cur ? ' on' : '') + '" data-theme="' + t.k + '"><span class="theme-dot" style="background:' + t.a + '"></span>' + t.n + '</button>';
+      }).join("") + '</div></section>';
+  }
+  function bindThemeCard(root){
+    $$(".theme-sw", root).forEach(function(b){ b.addEventListener("click", function(){
+      app.theme = b.getAttribute("data-theme"); applyTheme(app.theme); dirtyApp();
+      $$(".theme-sw", root).forEach(function(x){ x.classList.toggle("on", x === b); });
+      toast("Theme: " + themeOf(app.theme).n);
+    }); });
   }
 
   /* ---------- settings (libraries, logo, company) ---------- */
@@ -3430,7 +3692,7 @@
   }
   function resetSyncState(){
     // called when logging into a different account: files/rows of the old account do not exist in the new one
-    app.syncMeta = {}; app.tombstones = {}; app.settingsSynced = 0;
+    app.syncMeta = {}; app.syncHash = {}; app.tombstones = {}; app.settingsSynced = 0;
     return Promise.all(app.projects.map(function(e){
       return loadProject(e.id).then(function(p){ if(p){ resetRemoteFlags(p); return Store.set(PROJ_PREFIX + p.id, p); } });
     }));
@@ -3520,17 +3782,19 @@
             '<label>Password<input type="password" id="acPw" autocomplete="current-password" placeholder="min. 6 characters"></label></div>' +
             '<div class="csv-row" style="margin-top:12px;"><button class="btn-act" id="loginBtn" style="flex:1;">Log in</button>' + (prov === "webdav" ? '' : '<button class="btn-csv" id="signupBtn" style="flex:1;">Create account</button>') + '</div>') +
       '</section>' +
+      themeCardHTML() +
       '<section class="card"><details' + (sbReady() ? '' : ' open') + '><summary class="sum-title">Data server — projects &amp; report data</summary>' +
         '<div class="field-stack" style="margin-top:10px;"><label>Server type<select id="provSel">' + provOptions(prov) + '</select></label>' +
         '<div id="provFields" class="field-stack"></div></div>' +
         '<button class="btn-csv" id="sbSave" style="margin-top:10px;width:100%;">Save server settings</button>' +
         '<div class="hint" style="margin-top:8px;" id="provHint"></div></details></section>' +
       '<section class="card"><details><summary class="sum-title" id="provSetupTitle">One-time server setup</summary><ol class="steps" id="provSteps"></ol></details></section>' +
-      updServerCardHTML();
+      updateCardHTML();
     refreshAccountUI();
     fillProvFields(root, prov);
     $("#provSel", root).addEventListener("change", function(e){ fillProvFields(root, e.target.value); });
-    bindUpdServer(root);
+    bindUpdateCard(root);
+    bindThemeCard(root);
     $("#sbSave", root).addEventListener("click", function(){
       var newProv = $("#provSel", root).value, vals = provValues(root), changed = newProv !== provName();
       var keepE = ($("#acEmail", root) || {}).value || "", keepP = ($("#acPw", root) || {}).value || "";
@@ -3586,32 +3850,19 @@
   };
 
   /* ---------- App update (no reinstall) ----------
-     The new build is downloaded from the public Supabase bucket "pv-app" (version.json + the platform's .html),
+     The new build is downloaded from GitHub (raw dist/ folder: version.json + the platform's .html),
      stored in localStorage and started by the bootstrap at the top of the page. Project data is not touched. */
-  var UPD_BUCKET = "pv-app";
   var updBusy = false;
-  /* Update server: its own setting, separate from the data (sync) server.
-     Types: "supabase" (public bucket), "github" (raw files of a repo folder), "url" (any web folder). */
-  function updCfg(){ var u = (app && app.upd) || {}; return { type: u.type || "supabase", supaUrl: u.supaUrl || "", bucket: u.bucket || UPD_BUCKET, url: u.url || "",
-    owner: u.owner || "", repo: u.repo || "", branch: u.branch || "main", dir: u.dir || "" }; }
-  function updBase(){
-    var u = updCfg();
-    if(u.type === "url"){ var b0 = String(u.url).trim().replace(/\/+$/, ""); return /^https?:\/\//i.test(b0) ? b0 + "/" : ""; }
-    if(u.type === "github"){
-      if(!u.owner.trim() || !u.repo.trim()) return "";
-      var d = u.dir.trim().replace(/^\/+|\/+$/g, "");
-      return "https://raw.githubusercontent.com/" + u.owner.trim() + "/" + u.repo.trim() + "/" + (u.branch.trim() || "main") + "/" + (d ? d + "/" : "");
-    }
-    var b = String(u.supaUrl).trim().replace(/\/+$/, "") || sbBase();   // empty = same Supabase project as before
-    return b ? b + "/storage/v1/object/public/" + (u.bucket.trim() || UPD_BUCKET) + "/" : "";
-  }
+  /* Updates come straight from the public GitHub repo (raw files in the dist/ folder). No settings needed. */
+  var UPD_BASE = "https://raw.githubusercontent.com/shadowakira88-lgtm/pvreport/main/dist/";
+  function updBase(){ return UPD_BASE; }
   function curBuild(){ return window.__BUILD__ || 0; }
   function platFile(){ return PLATFORM === "windows" ? "PV_String_TC_Windows.html" : "PV_String_TC_Android.html"; }
   function updFetch(url, ms){
     var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var t = setTimeout(function(){ if(ctl) ctl.abort(); }, ms || 30000);
     return fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
-      .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status === 404 ? "file not found on the update server (check the address and that all 3 files are uploaded)" : "HTTP " + r.status); return r.text(); })
+      .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error(r.status === 404 ? "update files not found on GitHub" : "HTTP " + r.status); return r.text(); })
       .catch(function(e){ clearTimeout(t); throw (e && e.name === "AbortError") ? new Error("timed out") : e; });
   }
   function runningDownloaded(){ try{ return localStorage.getItem("pv_upd_try") === String(curBuild()) && !!localStorage.getItem("pv_upd_build"); }catch(e){ return false; } }
@@ -3625,7 +3876,6 @@
   function updateApp(){
     if(updBusy) return;
     var base = updBase();
-    if(!base){ toast("Set the Update server first (Cloud account → Update server)."); go("account"); return; }
     updBusy = true; toast("Checking for update…");
     updFetch(base + "version.json", 15000).then(function(txt){
       var v; try{ v = JSON.parse(txt); }catch(e){ throw new Error("version.json is not valid"); }
@@ -3637,7 +3887,7 @@
         return updFetch(base + platFile(), 120000).then(function(html){
           var m = /window\.__BUILD__\s*=\s*(\d+)/.exec(html), pl = /window\.__PLATFORM__\s*=\s*"(\w+)"/.exec(html);
           if(html.length < 100000 || html.indexOf("</html>") < 0 || !m || parseInt(m[1], 10) !== v.build || !pl || pl[1] !== PLATFORM)
-            throw new Error("the downloaded file does not match version.json (upload all 3 files again)");
+            throw new Error("the downloaded file does not match version.json (try again in a minute)");
           return flush().then(function(){
             try{
               localStorage.setItem("pv_upd_html", html); localStorage.setItem("pv_upd_build", String(v.build)); localStorage.setItem("pv_upd_plat", PLATFORM);
@@ -3659,50 +3909,90 @@
   }
   function updateCardHTML(){
     return '<section class="card upd-card"><div class="upd-info"><b>App version</b><span>v' + esc(window.__VERSION__ || "?") + ' · build ' + curBuild() + (runningDownloaded() ? ' · updated' : '') + '</span></div>' +
-      '<div class="upd-actions"><button class="btn-load" id="updBtn">⟳ UPDATE APP</button>' + (runningDownloaded() ? '<button class="link-btn" id="updBack">Use installed version</button>' : '') + '</div></section>';
+      '<div class="upd-actions"><button class="btn-load" id="updBtn">⟳ CHECK FOR UPDATE</button>' + (runningDownloaded() ? '<button class="link-btn" id="updBack">Use installed version</button>' : '') + '</div></section>';
   }
   function bindUpdateCard(root){
     var b = $("#updBtn", root); if(b) b.addEventListener("click", updateApp);
     var k = $("#updBack", root); if(k) k.addEventListener("click", useInstalledVersion);
   }
 
-  /* ---------- Update server settings card (on the Cloud account page) ---------- */
-  function updServerCardHTML(){
-    var u = updCfg();
-    return '<section class="card"><details><summary class="sum-title">Update server — app updates</summary>' +
-      '<div class="field-stack" style="margin-top:10px;"><label>Server type<select id="updSel">' +
-        [["supabase", "Supabase Storage"], ["github", "GitHub (repo folder)"], ["url", "Direct web address (any host)"]].map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === u.type ? ' selected' : '') + '>' + o[1] + '</option>'; }).join("") +
-      '</select></label><div id="updFields" class="field-stack"></div></div>' +
-      '<button class="btn-csv" id="updSave" style="margin-top:10px;width:100%;">Save update server</button>' +
-      '<div class="hint" style="margin-top:8px;" id="updHint"></div>' +
-      '<div class="hint">Separate from the data server above. Put <b>version.json</b>, <b>PV_String_TC_Android.html</b> and <b>PV_String_TC_Windows.html</b> in that place, then press UPDATE APP.</div></details></section>';
+  /* =====================================================================
+     TAKE PHOTO: Camera or Thermal Snap (the separate "Thermal Snap" Android app, v3.3+)
+     Thermal Snap runs a tiny server on 127.0.0.1:8765 inside the phone. We arm it, it opens
+     ThermVue, the photo snapped there comes back here, then the usual rename prompt appears.
+     ===================================================================== */
+  var TS_URL = "http://127.0.0.1:8765";
+  var ts = null;
+  function tsFetch(path, ms){
+    var c = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var t = setTimeout(function(){ if(c) c.abort(); }, ms || 2500);
+    return fetch(TS_URL + path, { cache: "no-store", signal: c ? c.signal : undefined }).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
   }
-  var UPD_HINT = {
-    supabase: 'Public Storage bucket (default “pv-app”). Leave the URL empty to use the same Supabase project as before.',
-    github: 'Files are read from raw.githubusercontent.com (the repo must be public). Example: owner “mna”, repo “pv-app”, branch “main”.',
-    url: 'A folder address that serves the 3 files, for example https://yourname.github.io/pv-app or https://example.com/pv. The host must allow CORS (GitHub Pages does).'
-  };
-  function fillUpdFields(root, type){
-    var u = updCfg(), h = "";
-    if(type === "supabase") h = '<label>Project URL<input id="updSupa" placeholder="https://xxxx.supabase.co (empty = same as data server)" autocapitalize="off"></label><label>Bucket name<input id="updBucket" placeholder="pv-app" autocapitalize="off"></label>';
-    if(type === "github") h = '<label>Owner<input id="updOwner" autocapitalize="off"></label><label>Repository<input id="updRepo" autocapitalize="off"></label><label>Branch<input id="updBranch" placeholder="main" autocapitalize="off"></label><label>Folder (optional)<input id="updDir" placeholder="dist" autocapitalize="off"></label>';
-    if(type === "url") h = '<label>Folder address<input id="updUrl" placeholder="https://example.com/pv-app" autocapitalize="off"></label>';
-    $("#updFields", root).innerHTML = h; $("#updHint", root).textContent = UPD_HINT[type];
-    var set = function(id, v){ var e = $(id, root); if(e) e.value = v; };
-    set("#updSupa", u.supaUrl); set("#updBucket", u.bucket === UPD_BUCKET ? "" : u.bucket); set("#updOwner", u.owner); set("#updRepo", u.repo); set("#updBranch", u.branch === "main" ? "" : u.branch); set("#updDir", u.dir); set("#updUrl", u.url);
+  function tsLaunch(){
+    try{
+      var f = document.createElement("iframe"); f.style.display = "none"; f.src = "thermalsnap://start";
+      document.body.appendChild(f); setTimeout(function(){ if(f.parentNode) f.parentNode.removeChild(f); }, 3000);
+    }catch(e){}
   }
-  function bindUpdServer(root){
-    fillUpdFields(root, updCfg().type);
-    $("#updSel", root).addEventListener("change", function(e){ fillUpdFields(root, e.target.value); });
-    $("#updSave", root).addEventListener("click", function(){
-      var g = function(id){ var e = $(id, root); return e ? e.value.trim() : ""; };
-      var old = updCfg();
-      app.upd = { type: $("#updSel", root).value, supaUrl: $("#updSupa", root) ? g("#updSupa") : old.supaUrl, bucket: $("#updBucket", root) ? (g("#updBucket") || UPD_BUCKET) : old.bucket,
-        owner: $("#updOwner", root) ? g("#updOwner") : old.owner, repo: $("#updRepo", root) ? g("#updRepo") : old.repo, branch: $("#updBranch", root) ? (g("#updBranch") || "main") : old.branch,
-        dir: $("#updDir", root) ? g("#updDir") : old.dir, url: $("#updUrl", root) ? g("#updUrl") : old.url };
-      persistApp().then(function(){ toast("Update server saved."); });
+  function camStatus(t){ $("#camStatus").textContent = t; }
+  function camClose(){
+    if(ts){ ts.active = false; clearTimeout(ts.timer); try{ tsFetch("/disarm", 1500).catch(function(){}); }catch(e){} ts = null; }
+    hideModal("camBackdrop");
+  }
+  function takePhoto(holder, after){
+    $("#camTitle").textContent = "Take photo";
+    $("#camChoose").classList.remove("hidden"); $("#camThermalBox").classList.add("hidden");
+    showModal("camBackdrop");
+    $("#camCamera").onclick = function(){ hideModal("camBackdrop"); pickFiles({ camera:true, accept:"image/*" }, function(f){ addFilesTo(holder, f, after); }); };
+    $("#camThermal").onclick = function(){ thermalStart(holder, after); };
+    $("#camCancel").onclick = camClose;
+    $("#camGallery").onclick = function(){ camClose(); pickFiles({ accept:"image/*" }, function(f){ addFilesTo(holder, f, after); }); };
+  }
+  function thermalStart(holder, after){
+    ts = { active:true, holder:holder, after:after, timer:null, launched:false, armed:false };
+    $("#camTitle").textContent = "Thermal Snap";
+    $("#camChoose").classList.add("hidden"); $("#camThermalBox").classList.remove("hidden");
+    camStatus("Connecting to Thermal Snap…");
+    tsArm(ts);
+  }
+  function tsArm(st){
+    if(!st.active) return;
+    tsFetch("/arm" + (st.launched ? "?open=0" : "")).then(function(r){
+      if(r.status !== 200) throw new Error("not ready");
+      st.armed = true;
+      camStatus("ThermVue is opening. Tap SNAP, then come back here — the photo is added automatically.");
+      tsPoll(st);
+    }).catch(function(){
+      if(!st.active) return;
+      if(!st.launched){
+        st.launched = true; tsLaunch();
+        camStatus("Opening Thermal Snap… If it does not open, open the Thermal Snap app yourself, press “3. Mula SNAP”, then come back here.");
+      }
+      st.timer = setTimeout(function(){ tsArm(st); }, 2000);
     });
   }
+  function tsPoll(st){
+    if(!st.active) return;
+    tsFetch("/take").then(function(r){
+      if(r.status === 200){
+        var name = r.headers.get("X-Name") || ("thermal_" + Date.now() + ".png");
+        return r.blob().then(function(blob){ tsDone(st, blob, name); });
+      }
+      if(r.headers.get("X-Armed") === "0"){ st.armed = false; st.launched = true; return tsArm(st); }
+      st.timer = setTimeout(function(){ tsPoll(st); }, 1000);
+    }).catch(function(){
+      st.armed = false; st.timer = setTimeout(function(){ tsArm(st); }, 2000);
+    });
+  }
+  function tsDone(st, blob, name){
+    var holder = st.holder, after = st.after;
+    st.active = false; ts = null; hideModal("camBackdrop");
+    var file = new File([blob], name, { type: blob.type || "image/png" });
+    addFilesTo(holder, [file], after);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && ts && ts.active && ts.armed){ clearTimeout(ts.timer); tsPoll(ts); }
+  });
 
 
   /* =====================================================================
@@ -3853,7 +4143,7 @@
   function printReport(p){
     _oldTitle = document.title;
     document.title = (p.meta.site || "PV report") + " - T&C report";
-    try{ window.print(); }catch(e){ toast("Printing isn't available here — use a browser (Chrome) and “Print → Save as PDF”."); }
+    try{ if(window.PVNative && window.PVNative.print) window.PVNative.print(document.title); else window.print(); }catch(e){ toast("Printing isn't available here — use a browser (Chrome) and “Print → Save as PDF”."); }
     setTimeout(function(){ if(_oldTitle !== null){ document.title = _oldTitle; _oldTitle = null; } }, 1500);
   }
   window.addEventListener("afterprint", function(){ if(_oldTitle !== null){ document.title = _oldTitle; _oldTitle = null; } });
@@ -4015,6 +4305,7 @@
       else open.classList.add("hidden");
     });
 
+    bindLightbox();
     $("#saveModuleBtn").addEventListener("click", saveModule);
     $("#saveInverterBtn").addEventListener("click", saveInverterModal);
     $("#confirmOk").addEventListener("click", function(){ closeConfirm(true); });
@@ -4056,6 +4347,7 @@
       return migrateLegacy(app).then(function(){ appDirty = true; return flush(); });
     }).then(function(){
       app = normalizeApp(app);
+      applyTheme(app.theme);
       // keep the stored index honest (e.g. after an interrupted save)
       render();
       syncInit();

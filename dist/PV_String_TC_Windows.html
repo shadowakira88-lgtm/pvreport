@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#171B21">
 <title>PV String T&amp;C Windows</title>
-<script>window.__VERSION__ = "2.6.0"; window.__BUILD__ = 2612021711; window.__SWAPPING = false;</script>
+<script>try{var __th=JSON.parse(localStorage.getItem("pv_theme")||"null");if(__th){var __s=document.documentElement.style;__s.setProperty("--accent",__th.a);__s.setProperty("--accent-deep",__th.d);__s.setProperty("--accent-soft",__th.s);}}catch(e){}</script>
+<script>window.__VERSION__ = "2.7.0"; window.__BUILD__ = 2612021725; window.__SWAPPING = false;</script>
 <script>
 /* Update bootstrap: if the app downloaded a newer build ("Update app" button), run that instead of the installed one.
    Data lives in IndexedDB of the same origin, so it is untouched. If the new build fails to start once, fall back automatically. */
@@ -35,9 +36,9 @@
     --line:#E3DECF;
     --text:#1B1F24;
     --muted:#726E60;
-    --accent:#E8590C;
-    --accent-deep:#B8430A;
-    --accent-soft:#FBE3D2;
+    --accent:#1F6FD8;
+    --accent-deep:#1553A8;
+    --accent-soft:#D8E7FB;
     --ok:#147A5A;
     --ok-soft:#DEF3EA;
     --bad:#C1272D;
@@ -403,6 +404,10 @@
   #lightboxBackdrop{align-items:center; z-index:80;}
   #lightboxBackdrop{background:rgba(10,12,16,.92); touch-action:none; overflow:hidden;}
   #lightboxBackdrop img{max-width:100vw; max-height:100vh; border-radius:0; background:#fff; touch-action:none; transform-origin:0 0; will-change:transform; user-select:none; -webkit-user-drag:none;}
+  .theme-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .theme-sw{display:flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--text); font-weight:700; font-size:13px;}
+  .theme-sw.on{border-color:var(--accent); background:var(--accent-soft);}
+  .theme-dot{width:18px; height:18px; border-radius:50%; display:inline-block;}
   #lbClose{position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); right:12px; z-index:2; width:44px; height:44px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font-size:20px;}
   #confirmBackdrop{z-index:85;} #filenamePromptBackdrop{z-index:84;}
 
@@ -3583,6 +3588,37 @@
     return pushProject(id, stats);
   }
 
+  /* ---------- Colour theme (device setting, default blue) ---------- */
+  var THEMES = [
+    { k: "blue",   n: "Blue",   a: "#1F6FD8", d: "#1553A8", s: "#D8E7FB" },
+    { k: "teal",   n: "Teal",   a: "#0E8A8A", d: "#096767", s: "#D3F0EE" },
+    { k: "green",  n: "Green",  a: "#1F8A4C", d: "#176B3A", s: "#D9F1E2" },
+    { k: "purple", n: "Purple", a: "#6B4FC8", d: "#523BA0", s: "#E6DFF8" },
+    { k: "red",    n: "Red",    a: "#C8333A", d: "#9C2429", s: "#F8DDDF" },
+    { k: "orange", n: "Orange", a: "#E8590C", d: "#B8430A", s: "#FBE3D2" },
+    { k: "slate",  n: "Slate",  a: "#475569", d: "#334155", s: "#E2E8F0" }
+  ];
+  function themeOf(k){ for(var i = 0; i < THEMES.length; i++) if(THEMES[i].k === k) return THEMES[i]; return THEMES[0]; }
+  function applyTheme(k){
+    var t = themeOf(k), st = document.documentElement.style;
+    st.setProperty("--accent", t.a); st.setProperty("--accent-deep", t.d); st.setProperty("--accent-soft", t.s);
+    try{ localStorage.setItem("pv_theme", JSON.stringify({ a: t.a, d: t.d, s: t.s })); }catch(e){}
+  }
+  function themeCardHTML(){
+    var cur = themeOf(app && app.theme).k;
+    return '<section class="card"><div class="sum-title" style="margin-bottom:10px;">Colour theme</div>' +
+      '<div class="theme-row">' + THEMES.map(function(t){
+        return '<button type="button" class="theme-sw' + (t.k === cur ? ' on' : '') + '" data-theme="' + t.k + '"><span class="theme-dot" style="background:' + t.a + '"></span>' + t.n + '</button>';
+      }).join("") + '</div></section>';
+  }
+  function bindThemeCard(root){
+    $$(".theme-sw", root).forEach(function(b){ b.addEventListener("click", function(){
+      app.theme = b.getAttribute("data-theme"); applyTheme(app.theme); dirtyApp();
+      $$(".theme-sw", root).forEach(function(x){ x.classList.toggle("on", x === b); });
+      toast("Theme: " + themeOf(app.theme).n);
+    }); });
+  }
+
   /* ---------- settings (libraries, logo, company) ---------- */
   function settingsPayload(){
     return { logo: app.logo, company: app.company, moduleLibrary: app.moduleLibrary,
@@ -3746,6 +3782,7 @@
             '<label>Password<input type="password" id="acPw" autocomplete="current-password" placeholder="min. 6 characters"></label></div>' +
             '<div class="csv-row" style="margin-top:12px;"><button class="btn-act" id="loginBtn" style="flex:1;">Log in</button>' + (prov === "webdav" ? '' : '<button class="btn-csv" id="signupBtn" style="flex:1;">Create account</button>') + '</div>') +
       '</section>' +
+      themeCardHTML() +
       '<section class="card"><details' + (sbReady() ? '' : ' open') + '><summary class="sum-title">Data server — projects &amp; report data</summary>' +
         '<div class="field-stack" style="margin-top:10px;"><label>Server type<select id="provSel">' + provOptions(prov) + '</select></label>' +
         '<div id="provFields" class="field-stack"></div></div>' +
@@ -3757,6 +3794,7 @@
     fillProvFields(root, prov);
     $("#provSel", root).addEventListener("change", function(e){ fillProvFields(root, e.target.value); });
     bindUpdateCard(root);
+    bindThemeCard(root);
     $("#sbSave", root).addEventListener("click", function(){
       var newProv = $("#provSel", root).value, vals = provValues(root), changed = newProv !== provName();
       var keepE = ($("#acEmail", root) || {}).value || "", keepP = ($("#acPw", root) || {}).value || "";
@@ -4309,6 +4347,7 @@
       return migrateLegacy(app).then(function(){ appDirty = true; return flush(); });
     }).then(function(){
       app = normalizeApp(app);
+      applyTheme(app.theme);
       // keep the stored index honest (e.g. after an interrupted save)
       render();
       syncInit();

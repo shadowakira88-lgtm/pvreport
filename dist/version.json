@@ -1,5 +1,5 @@
 {
- "version": "2.6.0",
- "build": 2612021711,
- "notes": "Gambar: zoom in/out, Back tutup. View: pilih app (Always/Once). Mesej error & fallback jika View/Download tak jalan. Fail besar dihantar berperingkat."
+ "version": "2.7.0",
+ "build": 2612021725,
+ "notes": "Tema warna biru (boleh tukar dalam Cloud account & sync > Colour theme). Icon Windows sama dengan Android."
 }

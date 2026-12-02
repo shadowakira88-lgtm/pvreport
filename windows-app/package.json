@@ -1,7 +1,7 @@
 {
   "name": "pv-string-tc",
   "productName": "PV String TC",
-  "version": "2.0.0",
+  "version": "2.7.0",
   "description": "PV String T&C report app (MNA Green Tech)",
   "main": "main.js",
   "scripts": {
@@ -10,8 +10,22 @@
   },
   "build": {
     "appId": "my.mnagreentech.pvstringtc",
-    "files": ["main.js", "index.html"],
-    "win": { "target": ["portable", "nsis"] }
+    "files": [
+      "main.js",
+      "index.html",
+      "icon.png"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    },
+    "icon": "icon.ico"
   },
-  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" }
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
 }
