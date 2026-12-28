@@ -32,6 +32,12 @@ create policy "own settings" on public.pv_settings
   for all to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+
+-- 2b) Table privileges (newer Supabase projects do not grant these automatically)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.pv_projects to authenticated;
+grant select, insert, update, delete on public.pv_settings to authenticated;
+
 -- 3) Private storage bucket for photos / drawings ------------------------
 insert into storage.buckets (id, name, public)
 values ('pv-files', 'pv-files', false)
