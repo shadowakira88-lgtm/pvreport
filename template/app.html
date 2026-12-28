@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#171B21">
+<meta name="theme-color" content="#0F0F10">
 <title>PV String T&amp;C @@TITLE@@</title>
 <script>try{var __th=JSON.parse(localStorage.getItem("pv_theme")||"null");if(__th){var __s=document.documentElement.style;__s.setProperty("--accent",__th.a);__s.setProperty("--accent-deep",__th.d);__s.setProperty("--accent-soft",__th.s);}}catch(e){}</script>
 <script>window.__VERSION__ = "@@VERSION@@"; window.__BUILD__ = @@BUILD@@; window.__SWAPPING = false;</script>
@@ -30,12 +30,12 @@
 </script>
 <style>
   :root{
-    --ink:#171B21;
-    --paper:#F3F1EA;
+    --ink:#0F0F10;
+    --paper:#FAFAFA;
     --surface:#FFFFFF;
-    --line:#E3DECF;
-    --text:#1B1F24;
-    --muted:#726E60;
+    --line:#E4E4E7;
+    --text:#171717;
+    --muted:#737373;
     --accent:#1F6FD8;
     --accent-deep:#1553A8;
     --accent-soft:#D8E7FB;
@@ -43,7 +43,7 @@
     --ok-soft:#DEF3EA;
     --bad:#C1272D;
     --bad-soft:#FBE2E2;
-    --lcd-bg:#171B21;
+    --lcd-bg:#0F0F10;
     --lcd-fg:#8FE3C0;
     --radius:14px;
     --mono:ui-monospace,"SFMono-Regular","Roboto Mono",Menlo,Consolas,monospace;
@@ -110,9 +110,9 @@
   /* Header card */
   .header-card{display:flex; gap:14px; align-items:flex-start;}
   .logo-upload{
-    width:72px; height:72px; border-radius:12px; border:1.5px dashed #C8C2AE; flex:none;
+    width:72px; height:72px; border-radius:12px; border:1.5px dashed #CFCFD4; flex:none;
     display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;
-    background:#FAF8F2; color:var(--muted); font-size:11px; text-align:center; font-weight:600;
+    background:#F4F4F5; color:var(--muted); font-size:11px; text-align:center; font-weight:600;
   }
   .logo-upload img{width:100%; height:100%; object-fit:cover;}
   .header-fields{flex:1; display:flex; flex-direction:column; gap:8px; min-width:0;}
@@ -123,7 +123,7 @@
   label{display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--muted); font-weight:600; flex:1; min-width:0;}
   input, select, textarea{
     border:1px solid var(--line); border-radius:9px; padding:10px 10px; font-size:14.5px; color:var(--text);
-    background:#FDFCF9; min-height:42px; width:100%;
+    background:#FFFFFF; min-height:42px; width:100%;
   }
   input:focus, select:focus, textarea:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);}
 
@@ -134,7 +134,7 @@
   /* Module chips */
   .chip-scroll{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch;}
   .chip{
-    flex:none; border:1px solid var(--line); background:#FAF8F2; border-radius:11px; padding:9px 12px;
+    flex:none; border:1px solid var(--line); background:#F4F4F5; border-radius:11px; padding:9px 12px;
     min-width:150px; cursor:pointer;
   }
   .chip.open{border-color:var(--accent); background:var(--accent-soft);}
@@ -142,24 +142,24 @@
   .chip .chip-model{font-size:12.5px; font-weight:600; margin-top:1px; line-height:1.25;}
   .chip .chip-watt{font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:4px;}
   .chip-detail{
-    margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#FAF8F2;
+    margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#F4F4F5;
     font-size:12.5px;
   }
   .chip-detail .grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; margin-top:6px;}
-  .chip-detail .grid div{display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted #DAD4C0; padding-bottom:2px;}
+  .chip-detail .grid div{display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted #D4D4D8; padding-bottom:2px;}
   .chip-detail .grid span{color:var(--muted);}
   .chip-detail .grid strong{font-family:var(--mono); font-weight:600;}
   .chip-detail-actions{display:flex; justify-content:flex-end; margin-top:8px;}
   .link-btn{background:none; border:none; color:var(--bad); font-size:12px; font-weight:700; padding:4px;}
 
   .btn-add{
-    width:100%; margin-top:10px; border:1.5px dashed #C8C2AE; background:transparent; color:var(--accent-deep);
+    width:100%; margin-top:10px; border:1.5px dashed #CFCFD4; background:transparent; color:var(--accent-deep);
     font-weight:700; font-size:13.5px; padding:11px; border-radius:10px;
   }
   .csv-row{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
   .csv-row .btn-csv{flex:1; min-width:88px;}
   .btn-csv{
-    flex:1; border:1px solid var(--line); background:#FAF8F2; color:var(--text);
+    flex:1; border:1px solid var(--line); background:#F4F4F5; color:var(--text);
     font-weight:600; font-size:12px; padding:9px 6px; border-radius:9px;
   }
   .btn-primary{
@@ -184,16 +184,16 @@
   .inverter-specs-lines{font-family:var(--mono); font-size:11.5px; color:var(--muted); line-height:1.6; margin-bottom:12px;}
 
   .strings-list{margin-top:12px; display:flex; flex-direction:column; gap:10px;}
-  .string-card{border:1px solid var(--line); border-radius:11px; padding:11px 12px; background:#FCFBF7;}
+  .string-card{border:1px solid var(--line); border-radius:11px; padding:11px 12px; background:#FAFAFA;}
   .string-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;}
   .string-head span:first-child{font-weight:800; font-size:12.5px; letter-spacing:.03em;}
   .string-head-left{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .s-mpptno{
     min-height:auto; width:auto; padding:3px 6px; font-size:10.5px; font-weight:700; border-radius:6px;
-    border:1px solid var(--line); background:#FAF8F2; color:var(--accent-deep);
+    border:1px solid var(--line); background:#F4F4F5; color:var(--accent-deep);
   }
   .badge{font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:99px; letter-spacing:.03em;}
-  .badge.pending{background:#EFEBDD; color:var(--muted);}
+  .badge.pending{background:#EDEDEF; color:var(--muted);}
   .badge.accept{background:var(--ok-soft); color:var(--ok);}
   .badge.reject{background:var(--bad-soft); color:var(--bad);}
 
@@ -215,7 +215,7 @@
   .verdict{
     margin-top:6px; text-align:center; font-weight:800; font-size:11px; letter-spacing:.05em; padding:6px; border-radius:7px;
   }
-  .verdict.pending{background:#EFEBDD; color:var(--muted);}
+  .verdict.pending{background:#EDEDEF; color:var(--muted);}
   .verdict.accept{background:var(--ok-soft); color:var(--ok);}
   .verdict.reject{background:var(--bad-soft); color:var(--bad);}
   .verdict.skip{background:#EAE6F5; color:#6B5BA0;}
@@ -238,7 +238,7 @@
     position:relative; width:64px; display:flex; flex-direction:column; align-items:center; gap:3px;
   }
   .attach-chip img{width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:pointer;}
-  .attach-file-icon{width:56px; height:56px; border-radius:8px; border:1px solid var(--line); background:#FAF8F2; display:flex; align-items:center; justify-content:center; font-size:22px;}
+  .attach-file-icon{width:56px; height:56px; border-radius:8px; border:1px solid var(--line); background:#F4F4F5; display:flex; align-items:center; justify-content:center; font-size:22px;}
   .attach-name{font-size:9px; color:var(--muted); text-align:center; max-width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .attach-remove{
     position:absolute; top:-6px; right:2px; width:18px; height:18px; border-radius:50%; border:none;
@@ -273,7 +273,7 @@
   }
   .modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
   .modal-head h2{font-size:15px; font-weight:800;}
-  .modal-close{border:none; background:#F0EDE3; width:32px; height:32px; border-radius:9px; font-size:16px;}
+  .modal-close{border:none; background:#F4F4F5; width:32px; height:32px; border-radius:9px; font-size:16px;}
   .modal .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .modal .field-grid label.full{grid-column:1 / -1;}
   .modal-save{
@@ -285,7 +285,7 @@
 
   .empty-state{
     text-align:center; padding:26px 16px; color:var(--muted); font-size:13px; border:1.5px dashed var(--line);
-    border-radius:var(--radius); background:#FAF8F2;
+    border-radius:var(--radius); background:#F4F4F5;
   }
 
 
@@ -318,7 +318,7 @@
     display:flex; align-items:center; gap:13px; background:var(--surface); border:1px solid var(--line);
     border-radius:14px; padding:14px 14px; color:var(--text); box-shadow:0 1px 0 rgba(23,27,33,.03);
   }
-  .tile:active{background:#FAF8F2;}
+  .tile:active{background:#F4F4F5;}
   .tile-ico{
     width:44px; height:44px; border-radius:12px; background:var(--ink); color:var(--accent);
     display:flex; align-items:center; justify-content:center; font-size:21px; flex:none;
@@ -329,7 +329,7 @@
 
   /* project list */
   .proj-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 14px; cursor:pointer; margin-bottom:10px;}
-  .proj-row:active{background:#FAF8F2;}
+  .proj-row:active{background:#F4F4F5;}
   .proj-main{min-width:0; flex:1;}
   .proj-stats{font-size:11.5px; color:var(--muted); margin-top:4px;}
   .proj-row .report-actions{align-items:center; gap:6px;}
@@ -345,7 +345,7 @@
   .btn-act:active{background:var(--accent-deep);}
   .btn-act.secondary{background:transparent; color:var(--accent-deep); border:1.5px solid var(--accent); margin-top:8px;}
   .btn-act.next{min-width:110px;}
-  .btn-csv.danger-btn{color:var(--bad); border-color:#E8B8B8; width:100%;}
+  .btn-csv.danger-btn{color:var(--bad); border-color:#EBC4C6; width:100%;}
   .modal-save.danger{background:var(--bad);}
   .printbtn{margin:10px 0 6px;}
 
@@ -378,7 +378,7 @@
   .sn-btn.on{border-color:var(--accent); background:var(--accent-soft);}
   .sn-l{display:none;}
   .sn-l em{font-style:normal; font-weight:600; color:var(--muted); font-size:11px;}
-  .dot{width:9px; height:9px; border-radius:50%; background:#CFCAB8; flex:none;}
+  .dot{width:9px; height:9px; border-radius:50%; background:#D4D4D8; flex:none;}
   .dot.accept{background:var(--ok);} .dot.reject{background:var(--bad);}
   .string-card.big{padding:13px 13px 14px;}
   .string-pager{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 14px;}
@@ -389,7 +389,7 @@
 
   /* libraries */
   .lib-row{padding:12px 14px; cursor:pointer; margin-bottom:9px;}
-  .lib-row.open{border-color:var(--accent); background:#FFFCF8;}
+  .lib-row.open{border-color:var(--accent); background:#FAFAFA;}
   .lib-head{display:flex; justify-content:space-between; gap:10px; align-items:flex-start;}
   .lib-model{font-size:13px; font-weight:600; line-height:1.3; margin-top:1px; overflow-wrap:anywhere;}
   .lib-row .chip-watt{text-align:right; flex:none; margin-top:0;}
@@ -440,8 +440,8 @@
   .rp .voc-isc-grid{grid-template-columns:1fr 1fr 1fr 1fr; gap:8px;}
   .rp-table{width:100%; border-collapse:collapse; margin-top:8px; font-size:12px;}
   .rp-table th, .rp-table td{border:1px solid #999; padding:5px 6px; text-align:center;}
-  .rp-table th{background:#EFEBDD; font-size:11px;}
-  .rp-total td{font-weight:800; background:#F6F3EA;}
+  .rp-table th{background:#EDEDEF; font-size:11px;}
+  .rp-total td{font-weight:800; background:#F4F4F5;}
   .rp-remark-row td{text-align:left; font-size:11.5px;}
   .rp .summary-card{break-inside:avoid;}
 
@@ -469,7 +469,7 @@
   @media (min-width:860px){
     body[data-platform="windows"] #shell{display:grid; grid-template-columns:272px 1fr;}
     body[data-platform="windows"] #sidebar{
-      display:flex; flex-direction:column; gap:6px; background:var(--ink); color:#E8E6DD; padding:16px 12px 24px;
+      display:flex; flex-direction:column; gap:6px; background:var(--ink); color:#E5E5E7; padding:16px 12px 24px;
       position:sticky; top:0; height:100vh; overflow-y:auto;
     }
     body[data-platform="windows"] .topbar{background:var(--paper); color:var(--text); padding:16px 28px 8px; position:static;}
@@ -487,7 +487,7 @@
     .sb-mark{width:38px; height:38px; border-radius:10px; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:19px;}
     .sb-group{display:flex; flex-direction:column; gap:2px; padding-bottom:10px; margin-bottom:4px; border-bottom:1px solid rgba(255,255,255,.08);}
     .sb-head{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); font-weight:800; padding:8px 10px 4px; overflow-wrap:anywhere;}
-    .sb-item{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; font-size:13.5px; font-weight:600; color:#D5D2C6; cursor:pointer;}
+    .sb-item{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; font-size:13.5px; font-weight:600; color:#A1A1A6; cursor:pointer;}
     .sb-item:hover{background:rgba(255,255,255,.08);}
     .sb-item.on{background:var(--accent); color:#fff;}
     .sb-ico{width:20px; text-align:center; flex:none;}
@@ -537,13 +537,13 @@
   .proj-actions{display:flex; gap:10px; align-items:stretch; margin:6px 0 14px;}
   .proj-actions .btn-primary{margin:0; flex:1 1 55%; width:auto;}
   .btn-load{flex:1 1 40%; border:1.5px solid var(--accent-deep); background:var(--card,#fff); color:var(--accent-deep); border-radius:12px; font-weight:800; font-size:13px; letter-spacing:.04em; cursor:pointer; padding:0 10px; min-height:48px;}
-  .btn-load:active{background:#F3ECDC;}
+  .btn-load:active{background:#EDEDEF;}
   body[data-platform="windows"] .proj-actions .btn-primary{flex:0 0 auto;}
   body[data-platform="windows"] .btn-load{flex:0 0 auto; padding:0 26px;}
 
   /* AC test: measuring points */
   .ac-rows{display:flex; flex-direction:column; gap:8px;}
-  .ac-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#FCFBF7;}
+  .ac-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#FAFAFA;}
   .ac-lbl{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:13px;}
   .ac-lbl small{font-size:10.5px; color:var(--muted);}
   .ac-val{display:flex; align-items:center; gap:6px; width:128px; margin:0;}
@@ -592,11 +592,120 @@
 
   /* Windows: version + CHECK FOR UPDATE at the bottom of the sidebar */
   .sb-foot{margin-top:auto; padding:12px 4px 4px; display:flex; flex-direction:column; gap:8px; border-top:1px solid rgba(255,255,255,.12);}
-  .sb-ver{font-size:11px; color:#A9A698;}
+  .sb-ver{font-size:11px; color:#85858B;}
   .sb-upd{border:1.5px solid var(--accent); background:transparent; color:#fff; border-radius:10px; font-weight:800; font-size:12.5px; letter-spacing:.04em; padding:10px; cursor:pointer;}
   .sb-upd:hover{background:var(--accent);}
-  .sb-back{background:none; border:0; color:#D5D2C6; font-size:11.5px; text-decoration:underline; cursor:pointer; padding:0; text-align:left;}
+  .sb-back{background:none; border:0; color:#A1A1A6; font-size:11.5px; text-decoration:underline; cursor:pointer; padding:0; text-align:left;}
 
+
+  /* ================= v3 design: graphite neutrals, quiet chrome, Inter + Geist Mono ================= */
+  /*@@FONTS@@*/
+  :root{
+    --ink:#0F0F10; --paper:#FAFAFA; --surface:#FFFFFF; --line:rgba(23,23,23,.09); --text:#171717; --muted:#737373; --t2:#525252;
+    --mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --radius:12px;
+  }
+  @media screen{
+  html,body{background:var(--paper);}
+  body{font-family:var(--sans); font-feature-settings:"tnum" 1,"cv11" 1; -webkit-font-smoothing:antialiased; font-size:14px;}
+  h1,h2,h3{font-weight:500;}
+  svg.i{width:20px; height:20px; flex:none; display:inline-block; vertical-align:middle;}
+  /* top bar: light and quiet */
+  .topbar{background:var(--paper); color:var(--text); border-bottom:1px solid var(--line); padding:10px 16px; padding-top:calc(10px + env(safe-area-inset-top,0px)); min-height:56px;}
+  .topbar h1{font-size:17px; font-weight:500; letter-spacing:0;}
+  .topbar-mark{background:none; box-shadow:none; width:28px; height:28px; color:var(--accent); border-radius:0;}
+  .topbar-mark svg{width:24px; height:24px;}
+  .save-status{font:400 12px/16px var(--sans); color:var(--muted); letter-spacing:0; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:50vw; margin-top:2px;}
+  .save-status::before{content:""; width:6px; height:6px; border-radius:50%; background:#4cc38a; flex:none;}
+  .save-status.dirty{color:var(--muted);} .save-status.dirty::before{background:#d9a441;}
+  .icon-btn{width:36px; height:36px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--t2); font-size:0;}
+  .icon-btn svg.i{width:18px; height:18px;}
+  .sync-btn.err{color:#dc2626;}
+  .sheet{border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12);}
+  .sheet button{font-size:14px; gap:12px; padding:12px 14px; color:var(--text);}
+  .sheet button svg.i{width:18px; height:18px; color:var(--muted);}
+  .sheet button.danger-text svg.i{color:var(--bad);}
+  /* cards */
+  .card{border:1px solid var(--line); border-radius:14px; box-shadow:none; padding:20px; margin-bottom:12px;}
+  .section-head{margin:0 0 12px;}
+  .section-head h2,.eyebrow,.sum-title,.subsection-head{text-transform:none; letter-spacing:0; font-weight:500; font-size:13px; color:var(--t2);}
+  .subsection-head{border-top:0; padding-top:0; margin:20px 0 8px;}
+  label{font-size:12px; font-weight:400; color:var(--muted); gap:6px;}
+  input,select,textarea{background:#fff; border:1px solid rgba(23,23,23,.14); border-radius:8px; min-height:40px; font-size:14px; padding:8px 12px;}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent);}
+  .logo-upload{border:1px dashed rgba(23,23,23,.2); background:#fff; border-radius:12px; font-weight:400; color:var(--muted);}
+  .hint{font:400 12px/16px var(--sans); color:var(--muted);}
+  #projCount,.proj-stats,.tile-sub,.upd-info span,.sb-ver{font-family:var(--mono);}
+  /* tiles */
+  .tile{border:1px solid var(--line); border-radius:14px; background:#fff; padding:16px; box-shadow:none; min-height:72px; gap:12px;}
+  .tile:active,.proj-row:active{background:#F4F4F5;}
+  .tile-ico{background:none; width:24px; height:24px; color:var(--t2); box-shadow:none; border-radius:0; font-size:0; display:flex; align-items:center; justify-content:center;}
+  .tile-txt{font-size:15px; font-weight:500; letter-spacing:0; text-transform:none; line-height:20px;}
+  .tile-sub{font-size:12px; line-height:16px; font-weight:400; color:var(--muted); margin-top:2px;}
+  .chev{color:var(--muted); font-size:0; display:flex;} .chev svg.i{width:16px; height:16px;}
+  /* buttons */
+  .btn-primary,.btn-load,.btn-act,.btn-csv,.btn-add{border-radius:10px; font-weight:500; letter-spacing:0; text-transform:none; font-size:14px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px;}
+  .btn-primary{background:#171717; color:#fff; border:1px solid #171717; box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+  .btn-load,.btn-csv,.btn-add{background:#fff; color:var(--text); border:1px solid rgba(23,23,23,.14);}
+  .btn-act{background:var(--accent); color:#fff; border:0;}
+  .btn-act.secondary{background:#fff; color:var(--text); border:1px solid rgba(23,23,23,.14);}
+  .btn svg.i,.btn-primary svg.i,.btn-load svg.i,.btn-act svg.i,.btn-csv svg.i,.btn-add svg.i{width:18px; height:18px;}
+  .btn-csv.danger-btn{color:var(--bad);}
+
+  .inverter-tag,.chip .chip-make,legend,.rp-meta span,.rp-company{text-transform:none; letter-spacing:0;}
+  legend{font-weight:500; font-size:13px; color:var(--t2);}
+  .inverter-tag{font-weight:500; font-size:12px; color:var(--muted);}
+  .tile-sub,.upd-info span{font-family:var(--sans);} .tile-sub.mono,.proj-stats{font-family:var(--mono);}
+  #backBtn svg.i{width:18px; height:18px;}
+  .test-title{text-transform:none; letter-spacing:0; font-size:12px; font-weight:500; color:var(--t2);}
+  .btn-primary svg.i{color:#fff;}
+  .inverter-head{background:none; color:var(--text); padding:0 0 12px; margin:0 0 12px; border-bottom:1px solid var(--line);}
+  .inverter-head h3{font-size:16px; font-weight:500;}
+  .inverter-head-actions .icon-btn{width:32px; height:32px;}
+  .inverter-head-actions .icon-btn svg.i{width:16px; height:16px;}
+  .seg{border:1px solid rgba(23,23,23,.14); border-radius:10px; padding:2px; background:#F4F4F5; gap:2px;}
+  .seg a,.seg button{border-radius:8px; font-weight:500; font-size:13px; padding:8px; background:transparent; color:var(--t2); display:flex; align-items:center; justify-content:center; gap:6px;}
+  .seg .on{background:#fff; color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line);}
+  .seg svg.i{width:16px; height:16px;}
+  .kv strong{background:#F4F4F5; color:var(--text); font-weight:500; border-radius:6px; padding:2px 8px;}
+  #rpHost .kv strong{background:var(--lcd-bg); color:var(--lcd-fg); font-weight:inherit; border-radius:5px; padding:2px 7px;}
+  .kv-editable{border-radius:8px;}
+  .badge{font-weight:500; font-size:11px; letter-spacing:.04em; padding:2px 8px;}
+  .string-card{border:1px solid var(--line); border-radius:12px; box-shadow:none;}
+  .string-head{font-weight:500;}
+  .upd-card{padding:12px 16px;}
+  .upd-info b{font-weight:500; font-size:14px;} .upd-info span{font-size:12px; color:var(--muted);}
+  .upd-actions .btn-load{min-height:36px; font-size:13px; padding:0 14px; border-radius:8px;}
+  .proj-actions{margin:0 0 12px;}
+  .section-head[style]{margin:28px 2px 12px !important;}
+  /* project rows */
+  .proj-row{border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:none; background:#fff; margin-bottom:8px;}
+  .proj-stats{font-size:12px; line-height:16px; color:var(--muted); margin-top:6px;}
+  .proj-row .report-actions .link-btn{border:0; background:none; color:var(--muted); width:32px; height:32px; padding:0; border-radius:8px; display:flex; align-items:center; justify-content:center;}
+  .proj-row .report-actions .link-btn:hover{background:#F4F4F5; color:var(--bad);}
+  .proj-row .report-actions .link-btn svg.i{width:16px; height:16px;}
+  .okc,.badc{display:inline-flex; align-items:center; gap:2px;} .okc svg.i,.badc svg.i{width:12px; height:12px;}
+  /* inverter cards */
+  .icon-btn.b-photo,.icon-btn.b-edit,.icon-btn.b-del{width:36px; height:36px;}
+  .attach-file-icon{font-size:0; color:var(--muted); display:flex; align-items:center; justify-content:center;} .attach-file-icon svg.i{width:28px; height:28px;}
+  .attach-remove{font-size:0;} .attach-remove svg.i{width:12px; height:12px;}
+  .modal-close{font-size:0; display:flex; align-items:center; justify-content:center;} .modal-close svg.i{width:16px; height:16px;}
+  .modal{border-radius:16px 16px 0 0;}
+  #lbClose{font-size:0; display:flex; align-items:center; justify-content:center;} #lbClose svg.i{width:20px; height:20px;}
+  /* sidebar (windows) */
+  #sidebar{background:#0F0F10; border-right:1px solid rgba(255,255,255,.06);}
+  .sb-brand{font-size:15px; font-weight:500; gap:10px; padding:4px 8px 16px;}
+  .sb-mark{background:none; box-shadow:none; color:#6aa5f0; width:24px; height:24px; font-size:0; border-radius:0;} .sb-mark svg.i{width:22px; height:22px;}
+  .sb-item{height:36px; padding:0 10px; gap:10px; border-radius:8px; font-size:13.5px; font-weight:400; color:#A1A1A6; margin-bottom:2px;}
+  .sb-item:hover{background:rgba(255,255,255,.05); color:#EDEDED;}
+  .sb-item.on{background:#232325; color:#EDEDED; box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+  .sb-ico{width:18px; display:flex; color:#85858B; font-size:0; text-align:left;} .sb-item.on .sb-ico{color:#6aa5f0;} .sb-ico svg.i{width:18px; height:18px;}
+  .sb-head{text-transform:none; letter-spacing:0; font-weight:500; font-size:12px; color:#85858B; padding:20px 10px 8px;}
+  .sb-ver{font-size:11px; color:#85858B;}
+  .sb-upd{border:1px solid rgba(255,255,255,.14); border-radius:8px; font-weight:500; font-size:13px; letter-spacing:0; color:#EDEDED; background:#19191B; height:36px; display:flex; align-items:center; justify-content:center; gap:8px;}
+  .sb-upd:hover{background:#232325;} .sb-upd svg.i{width:16px; height:16px;}
+  }
 </style>
 </head>
 <body>
@@ -605,12 +714,12 @@
   <div id="main">
     <div class="topbar" id="topbar">
       <div class="topbar-left">
-        <button class="icon-btn hidden" id="backBtn" aria-label="Back">←</button>
-        <div class="topbar-mark">☀</div>
+        <button class="icon-btn hidden" id="backBtn" aria-label="Back"><span data-i="left"></span></button>
+        <div class="topbar-mark" data-i="sun"></div>
         <div class="topbar-title"><div><h1 id="pageTitle">PV String T&amp;C</h1><span class="save-status" id="saveStatus">All changes saved</span></div></div>
       </div>
-      <button class="icon-btn sync-btn" id="topSync" aria-label="Sync now" title="Sync now">☁</button>
-      <button class="icon-btn" id="menuBtn" aria-label="Menu">⋮</button>
+      <button class="icon-btn sync-btn" id="topSync" aria-label="Sync now" title="Sync now"><span data-i="cloud"></span></button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu"><span data-i="more"></span></button>
     </div>
     <div class="sheet hidden" id="menuSheet"></div>
     <main id="page"></main>
@@ -620,7 +729,7 @@
 <!-- Module modal -->
 <div class="modal-backdrop hidden" id="moduleModalBackdrop">
   <div class="modal">
-    <div class="modal-head"><h2 id="moduleModalTitle">Add PV module</h2><button class="modal-close" data-close="moduleModalBackdrop">✕</button></div>
+    <div class="modal-head"><h2 id="moduleModalTitle">Add PV module</h2><button class="modal-close" data-close="moduleModalBackdrop"><span data-i="x"></span></button></div>
     <fieldset>
       <legend>Identity</legend>
       <div class="field-grid">
@@ -673,7 +782,7 @@
 <!-- Inverter modal -->
 <div class="modal-backdrop hidden" id="inverterModalBackdrop">
   <div class="modal">
-    <div class="modal-head"><h2 id="invModalTitle">Add inverter</h2><button class="modal-close" data-close="inverterModalBackdrop">✕</button></div>
+    <div class="modal-head"><h2 id="invModalTitle">Add inverter</h2><button class="modal-close" data-close="inverterModalBackdrop"><span data-i="x"></span></button></div>
     <fieldset>
       <legend>Copy from existing</legend>
       <div class="field-grid">
@@ -741,8 +850,8 @@
   <div class="modal" style="max-width:400px;">
     <div class="modal-head"><h2 id="camTitle">Take photo</h2></div>
     <div id="camChoose">
-      <button class="btn-act cam-opt" id="camCamera" style="width:100%;margin-bottom:10px;">📷 Camera</button>
-      <button class="btn-act cam-opt" id="camThermal" style="width:100%;">🌡 Thermal Snap</button>
+      <button class="btn-act cam-opt" id="camCamera" style="width:100%;margin-bottom:10px;"><span data-i="camera"></span>Camera</button>
+      <button class="btn-act cam-opt" id="camThermal" style="width:100%;"><span data-i="thermo"></span>Thermal Snap</button>
     </div>
     <div id="camThermalBox" class="hidden">
       <p id="camStatus" style="margin:0 0 6px; font-size:14px; line-height:1.45;"></p>
@@ -766,7 +875,7 @@
 </div>
 
 <!-- Image viewer -->
-<div class="modal-backdrop hidden" id="lightboxBackdrop"><button id="lbClose" aria-label="Close">✕</button><img id="lightboxImg" alt=""></div>
+<div class="modal-backdrop hidden" id="lightboxBackdrop"><button id="lbClose" aria-label="Close"><span data-i="x"></span></button><img id="lightboxImg" alt=""></div>
 
 <div id="toast" class="hidden"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -1012,6 +1121,14 @@
      CORE — helpers, storage, state, formulas, router, modals, attachments
      ===================================================================== */
   var PLATFORM = (window.__PLATFORM__ === "windows") ? "windows" : "android";
+  /*@@ICONS@@*/
+  /* Icons: Windows = Lucide line (1.5), Android = Phosphor solid. ico("name") returns inline SVG. */
+  function ico(n, cls){
+    var win = PLATFORM === "windows", d = (win ? ICON_L : ICON_P)[n] || "";
+    return win ? '<svg class="i ' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'
+               : '<svg class="i ' + (cls || "") + '" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">' + d + '</svg>';
+  }
+  function hydrateIcons(root){ Array.prototype.forEach.call((root || document).querySelectorAll("[data-i]"), function(e){ if(!e.firstChild) e.innerHTML = ico(e.getAttribute("data-i")); }); }
   var IS_WIN = PLATFORM === "windows";
   document.body.setAttribute("data-platform", PLATFORM);
 
@@ -1278,7 +1395,7 @@
     if(!jobs.length) return Promise.resolve();
     return Promise.all(jobs).then(function(res){
       var ok = res.every(Boolean);
-      setStatus(ok ? "All changes saved" : "⚠ Could not save — device storage may be full", !ok);
+      setStatus(ok ? "All changes saved" : "Could not save — device storage may be full", !ok);
       if(ok) scheduleSync();
     });
   }
@@ -1833,9 +1950,9 @@
     (holder.attachments || []).forEach(function(att){
       var chip = mk("div", "attach-chip");
       var isImg = (att.type || "").indexOf("image") === 0;
-      chip.innerHTML = (isImg ? '<img src="' + att.dataUrl + '" alt="">' : '<div class="attach-file-icon">📄</div>') +
+      chip.innerHTML = (isImg ? '<img src="' + att.dataUrl + '" alt="">' : '<div class="attach-file-icon">' + ico("file") + '</div>') +
         '<span class="attach-name">' + esc(truncate(att.name || "file", 18)) + '</span>' +
-        '<button type="button" class="attach-remove" aria-label="Remove">✕</button>';
+        '<button type="button" class="attach-remove" aria-label="Remove">' + ico("x") + '</button>';
       chip.querySelector(".attach-remove").addEventListener("click", function(){
         confirmBox("Remove “" + (att.name || "file") + "”?", "Remove").then(function(ok){
           if(!ok) return;
@@ -1855,8 +1972,8 @@
   function attachWidget(holder, onChange){
     var wrap = mk("div", "attach-widget");
     wrap.innerHTML = '<div class="attach-list"></div><div class="attach-btn-row">' +
-      (IS_WIN ? '' : '<button type="button" class="btn-add attach-btn" data-r="cam">📷 Take photo</button>') +
-      '<button type="button" class="btn-add attach-btn" data-r="file">📎 Choose file</button></div>';
+      (IS_WIN ? '' : '<button type="button" class="btn-add attach-btn" data-r="cam">' + ico("camera") + 'Take photo</button>') +
+      '<button type="button" class="btn-add attach-btn" data-r="file">' + ico("clip") + 'Choose file</button></div>';
     var list = wrap.querySelector(".attach-list");
     function refresh(){ renderAttachList(list, holder, onChange); }
     function after(){ refresh(); if(onChange) onChange(); }
@@ -1934,33 +2051,33 @@
   function renderSidebar(r, p){
     var sb = $("#sidebar");
     if(!IS_WIN){ sb.innerHTML = ""; return; }
-    function item(path, ico, label, active){
-      return '<a class="sb-item' + (active ? ' on' : '') + '" href="#/' + path + '"><span class="sb-ico">' + ico + '</span>' + esc(label) + '</a>';
+    function item(path, ic, label, active){
+      return '<a class="sb-item' + (active ? ' on' : '') + '" href="#/' + path + '"><span class="sb-ico">' + ico(ic) + '</span>' + esc(label) + '</a>';
     }
     var h = '<a class="sb-brand" href="#/">' +
-      (app.logo ? '<img src="' + app.logo + '" alt="">' : '<span class="sb-mark">☀</span>') +
+      (app.logo ? '<img src="' + app.logo + '" alt="">' : '<span class="sb-mark">' + ico("sun") + '</span>') +
       '<span>' + esc(app.company || "PV String T&C") + '</span></a>';
     h += '<div class="sb-group">';
-    h += item("", "⌂", "Home / Projects", r.page === "home");
-    h += item("modules", "▦", "PV module library", r.page === "modules");
-    h += item("invmodels", "⎔", "Inverter model library", r.page === "invmodels");
-    h += item("account", "☁", "Cloud account & sync", r.page === "account");
+    h += item("", "home", "Home / Projects", r.page === "home");
+    h += item("modules", "grid", "PV module library", r.page === "modules");
+    h += item("invmodels", "cpu", "Inverter model library", r.page === "invmodels");
+    h += item("account", "cloud", "Cloud account & sync", r.page === "account");
     h += '</div>';
     if(p){
       var base = "p/" + p.id;
       h += '<div class="sb-group"><div class="sb-head">' + esc(p.meta.site || "Untitled project") + '</div>';
-      h += item(base, "◧", "Project details", r.page === "hub");
-      h += item(base + "/drawing", "🗎", "Drawing attachment", r.page === "drawing");
-      h += item(base + "/inverters", "⎔", "Inverters", r.page === "inverters");
-      h += item(base + "/strings", "⚡", "String test", r.page === "strings");
-      h += item(base + "/ac", "∿", "AC test", r.page === "ac");
-      h += item(base + "/reliability", "☀", "Reliability run test", r.page === "reliability");
-      h += item(base + "/settings", "⚙", "Test factors", r.page === "settings");
-      h += item(base + "/export", "🖶", "Report & export", r.page === "export" || r.page === "preview");
+      h += item(base, "clipboard", "Project details", r.page === "hub");
+      h += item(base + "/drawing", "file", "Drawing attachment", r.page === "drawing");
+      h += item(base + "/inverters", "server", "Inverters", r.page === "inverters");
+      h += item(base + "/strings", "zap", "String test", r.page === "strings");
+      h += item(base + "/ac", "wave", "AC test", r.page === "ac");
+      h += item(base + "/reliability", "sun", "Reliability run test", r.page === "reliability");
+      h += item(base + "/settings", "sliders", "Test factors", r.page === "settings");
+      h += item(base + "/export", "printer", "Report & export", r.page === "export" || r.page === "preview");
       h += '</div>';
     }
     h += '<div class="sb-foot"><div class="sb-ver">v' + esc(window.__VERSION__ || "?") + ' · build ' + curBuild() + (runningDownloaded() ? ' · updated' : '') + '</div>' +
-      '<button class="sb-upd" id="updBtn">⟳ CHECK FOR UPDATE</button>' + (runningDownloaded() ? '<button class="sb-back" id="updBack">Use installed version</button>' : '') + '</div>';
+      '<button class="sb-upd" id="updBtn">' + ico("refresh") + 'Check for update</button>' + (runningDownloaded() ? '<button class="sb-back" id="updBack">Use installed version</button>' : '') + '</div>';
     sb.innerHTML = h;
     bindUpdateCard(sb);
   }
@@ -1971,22 +2088,22 @@
   function buildMenu(){
     var r = parseHash();
     menuActions = [];
-    menuActions.push({ label: "⟳  Check for update", fn: updateApp });
+    menuActions.push({ ic: "refresh", label: "Check for update", fn: updateApp });
     if(!r.pid){
-      menuActions.push({ label: "💾  Backup all data (.json)", fn: backupAll });
-      menuActions.push({ label: "⭱  Restore / import file (.json)", fn: function(){ $("#importFile").click(); } });
+      menuActions.push({ ic: "save", label: "Backup all data (.json)", fn: backupAll });
+      menuActions.push({ ic: "upload", label: "Restore / import file (.json)", fn: function(){ $("#importFile").click(); } });
     } else {
-      menuActions.push({ label: "🖶  Report preview / PDF", fn: function(){ pGo("preview"); } });
-      menuActions.push({ label: "⭳  Export project (.json)", fn: function(){ exportProjectJson(false); } });
-      menuActions.push({ label: "📤  Share project (.json)", fn: function(){ exportProjectJson(true); } });
-      menuActions.push({ label: "💾  Save project folder (.zip)", fn: exportProjectZip });
-      menuActions.push({ label: "⭱  Import file (.json)", fn: function(){ $("#importFile").click(); } });
-      menuActions.push({ label: "✕  Delete this project", fn: function(){ askDeleteProject(P.id, true); }, danger: true });
+      menuActions.push({ ic: "printer", label: "Report preview / PDF", fn: function(){ pGo("preview"); } });
+      menuActions.push({ ic: "download", label: "Export project (.json)", fn: function(){ exportProjectJson(false); } });
+      menuActions.push({ ic: "share", label: "Share project (.json)", fn: function(){ exportProjectJson(true); } });
+      menuActions.push({ ic: "archive", label: "Save project folder (.zip)", fn: exportProjectZip });
+      menuActions.push({ ic: "upload", label: "Import file (.json)", fn: function(){ $("#importFile").click(); } });
+      menuActions.push({ ic: "trash", label: "Delete this project", fn: function(){ askDeleteProject(P.id, true); }, danger: true });
     }
     var sheet = $("#menuSheet");
     sheet.innerHTML = "";
     menuActions.forEach(function(a, i){
-      var b = mk("button", a.danger ? "danger-text" : ""); b.textContent = a.label;
+      var b = mk("button", a.danger ? "danger-text" : ""); b.innerHTML = (a.ic ? ico(a.ic) : "") + "<span>" + esc(a.label) + "</span>";
       b.addEventListener("click", function(e){ e.stopPropagation(); hideMenu(); a.fn(); });
       sheet.appendChild(b);
     });
@@ -2029,14 +2146,14 @@
      ===================================================================== */
   var PAGES = {};
 
-  function tile(path, ico, label, sub){
-    return '<a class="tile" href="#/' + path + '"><span class="tile-ico">' + ico + '</span>' +
+  function tile(path, ic, label, sub){
+    return '<a class="tile" href="#/' + path + '"><span class="tile-ico">' + ico(ic) + '</span>' +
       '<span class="tile-txt">' + esc(label) + (sub ? '<span class="tile-sub">' + sub + '</span>' : '') + '</span>' +
-      '<span class="chev">›</span></a>';
+      '<span class="chev">' + ico("right") + '</span></a>';
   }
   function verdictCountsHTML(st){
     return st.nStr + ' string' + (st.nStr === 1 ? '' : 's') +
-      (st.nStr ? ' · <b class="okc">✓ ' + st.acc + '</b> · <b class="badc">✗ ' + st.rej + '</b>' : '');
+      (st.nStr ? ' · <b class="okc">' + ico("check") + st.acc + '</b> · <b class="badc">' + ico("x") + st.rej + '</b>' : '');
   }
 
   /* ---------------- HOME ---------------- */
@@ -2049,15 +2166,15 @@
         '<div class="hint">Logo and company name are printed on every report. Tap the logo box to change it.</div></div>' +
       '</section>' +
       '<div class="tile-grid two">' +
-        tile("modules", "▦", "PV module library", app.moduleLibrary.length + " modules") +
-        tile("invmodels", "⎔", "Inverter model library", app.inverterModelLibrary.length + " models") +
+        tile("modules", "grid", "PV module library", app.moduleLibrary.length + " modules") +
+        tile("invmodels", "cpu", "Inverter model library", app.inverterModelLibrary.length + " models") +
       '</div>' +
       '<div class="tile-grid" style="margin-top:10px;">' +
-        tile("account", "☁", "Cloud account & sync", signedIn() ? "Logged in: " + esc(sy().email || "") : "Log in to use the same data on phone and PC") +
+        tile("account", "cloud", "Cloud account & sync", signedIn() ? "Logged in: " + esc(sy().email || "") : "Log in to use the same data on phone and PC") +
       '</div>' + (IS_WIN ? '' : updateCardHTML()) +
       '<div class="section-head" style="margin:20px 4px 8px;"><h2>Project list</h2><span class="hint" id="projCount"></span></div>' +
-      '<div class="proj-actions"><button class="btn-primary" id="addProject">+ ADD PROJECT</button>' +
-        '<button class="btn-load" id="loadProject" title="Open a project file (.json) saved from this app">⭱ LOAD PROJECT</button></div>' +
+      '<div class="proj-actions"><button class="btn-primary" id="addProject">Add project</button>' +
+        '<button class="btn-load" id="loadProject" title="Open a project file (.json) saved from this app">' + ico("upload") + 'Load project</button></div>' +
       '<div id="projList"></div>';
 
     bindUpdateCard(root);
@@ -2082,7 +2199,7 @@
     var items = app.projects.slice().sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
     $("#projCount", root).textContent = items.length + (items.length === 1 ? " project" : " projects");
     if(!items.length){
-      list.innerHTML = emptyState('No projects yet.<br>Tap “ADD PROJECT” to start a new site report, or “LOAD PROJECT” to open a saved project file.');
+      list.innerHTML = emptyState('No projects yet.<br>Tap “Add project” to start a new site report, or “Load project” to open a saved project file.');
       return;
     }
     items.forEach(function(e){
@@ -2093,7 +2210,7 @@
         (meta ? '<div class="report-date">' + esc(meta) + '</div>' : '') +
         '<div class="proj-stats">' + (e.nInv || 0) + ' inverter' + (e.nInv === 1 ? '' : 's') + ' · ' +
           verdictCountsHTML({ nStr: e.nStr || 0, acc: e.acc || 0, rej: e.rej || 0 }) + '</div></div>' +
-        '<div class="report-actions"><button class="link-btn" data-act="del" aria-label="Delete project">Delete</button><span class="chev">›</span></div>';
+        '<div class="report-actions"><button class="link-btn" data-act="del" aria-label="Delete project">' + ico("trash") + '</button><span class="chev">' + ico("right") + '</span></div>';
       row.addEventListener("click", function(){ go("p/" + e.id); });
       row.querySelector('[data-act="del"]').addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(e.id, false); });
       list.appendChild(row);
@@ -2121,15 +2238,15 @@
             '<div class="field-row"><label>Name<input id="f_iname" placeholder="Name"></label><label>Contact<input id="f_icont" type="tel" inputmode="tel" placeholder="Phone / email"></label></div></div>' +
         '</div></section>' +
       '<div class="tile-grid">' +
-        tile(base + "/drawing", "🗎", "Drawing attachment", (p.meta.attachments.length || "No") + " file" + (p.meta.attachments.length === 1 ? "" : "s")) +
-        tile(base + "/inverters", "⎔", "Inverter", p.inverters.length + " inverter" + (p.inverters.length === 1 ? "" : "s")) +
-        tile(base + "/strings", "⚡", "String test", verdictCountsHTML(st)) +
-        tile(base + "/ac", "∿", "AC test", nTests + " Pac test" + (nTests === 1 ? "" : "s") + " · " + nAcInv + " inverter" + (nAcInv === 1 ? "" : "s") + " with AC voltage / insulation") +
-        tile(base + "/reliability", "☀", "Reliability run test", p.reliabilityTest.days.length + " day" + (p.reliabilityTest.days.length === 1 ? "" : "s") + " · " + relDays + " filled") +
+        tile(base + "/drawing", "file", "Drawing attachment", (p.meta.attachments.length || "No") + " file" + (p.meta.attachments.length === 1 ? "" : "s")) +
+        tile(base + "/inverters", "server", "Inverter", p.inverters.length + " inverter" + (p.inverters.length === 1 ? "" : "s")) +
+        tile(base + "/strings", "zap", "String test", verdictCountsHTML(st)) +
+        tile(base + "/ac", "wave", "AC test", nTests + " Pac test" + (nTests === 1 ? "" : "s") + " · " + nAcInv + " inverter" + (nAcInv === 1 ? "" : "s") + " with AC voltage / insulation") +
+        tile(base + "/reliability", "sun", "Reliability run test", p.reliabilityTest.days.length + " day" + (p.reliabilityTest.days.length === 1 ? "" : "s") + " · " + relDays + " filled") +
       '</div>' +
       '<div class="tile-grid two" style="margin-top:12px;">' +
-        tile(base + "/settings", "⚙", "Test factors", "Mismatch, soiling, RSD voltage…") +
-        tile(base + "/export", "🖶", "Report & export", "Preview, PDF, JSON, ZIP") +
+        tile(base + "/settings", "sliders", "Test factors", "Mismatch, soiling, RSD voltage…") +
+        tile(base + "/export", "printer", "Report & export", "Preview, PDF, JSON, ZIP") +
       '</div>';
     function setM(sel, key){
       bindInput(root, sel, function(){ return p.meta[key]; }, function(v){
@@ -2157,7 +2274,7 @@
     var acc = 0, rej = 0, pend = 0;
     inv.strings.forEach(function(s){ var o = stringOverall(computeString(p, inv, s)); if(o === "accept") acc++; else if(o === "reject") rej++; else pend++; });
     return inv.strings.length + ' string' + (inv.strings.length === 1 ? '' : 's') +
-      (inv.strings.length ? ' · <b class="okc">✓ ' + acc + '</b> · <b class="badc">✗ ' + rej + '</b> · ' + pend + ' pending' : '');
+      (inv.strings.length ? ' · <b class="okc">' + ico("check") + acc + '</b> · <b class="badc">' + ico("x") + rej + '</b> · ' + pend + ' pending' : '');
   }
   function invDatasheetHTML(inv){
     return 'Rated AC power: ' + fmt(inv.ratedac,0) + ' W<br>Rated output voltage: ' + fmt(inv.ratedv,0) + ' V<br>' +
@@ -2168,7 +2285,7 @@
   }
 
   PAGES.inverters = function(root, p){
-    root.innerHTML = '<button class="btn-primary" id="addInv">+ ADD INVERTER</button><div class="section-head" style="margin:6px 4px 8px;"><h2>Inverter list</h2><span class="hint" id="invCount"></span></div><div id="invList"></div>';
+    root.innerHTML = '<button class="btn-primary" id="addInv">' + ico("plus") + '<span>Add inverter</span></button><div class="section-head" style="margin:6px 4px 8px;"><h2>Inverter list</h2><span class="hint" id="invCount"></span></div><div id="invList"></div>';
     $("#addInv", root).addEventListener("click", function(){ openInverterModal(null); });
     var list = $("#invList", root);
 
@@ -2181,9 +2298,9 @@
       c.innerHTML =
         '<div class="inverter-head"><div><div class="inverter-tag">Inverter ' + (idx+1) + '</div><h3>' + esc(invTitle(inv)) + '</h3></div>' +
           '<div class="inverter-head-actions">' +
-            '<button class="icon-btn b-photo" aria-label="Inverter photo" title="' + (IS_WIN ? 'Add inverter photo' : 'Take inverter photo') + '">' + (IS_WIN ? '🖼' : '📷') + '</button>' +
-            '<button class="icon-btn b-edit" aria-label="Edit">✎</button>' +
-            '<button class="icon-btn b-del" aria-label="Remove">🗑</button></div></div>' +
+            '<button class="icon-btn b-photo" aria-label="Inverter photo" title="' + (IS_WIN ? 'Add inverter photo' : 'Take inverter photo') + '">' + ico(IS_WIN ? 'image' : 'camera') + '</button>' +
+            '<button class="icon-btn b-edit" aria-label="Edit">' + ico("pencil") + '</button>' +
+            '<button class="icon-btn b-del" aria-label="Remove">' + ico("trash") + '</button></div></div>' +
         '<div class="inverter-body">' +
           '<div class="inv-top">' + (photo ? '<img class="inv-thumb" src="' + photo.dataUrl + '" alt="Inverter photo">' : '') +
             '<div class="inv-short">' + fmt(inv.ratedac/1000, inv.ratedac % 1000 ? 1 : 0) + ' kW · ' + fmt(inv.ratedv,0) + ' V · ' + fmt(inv.eff,1) + '%<br>' +
@@ -2192,9 +2309,9 @@
           '<label class="mb8">PV module used<select class="sel-module"></select></label>' +
           '<div class="inv-actionrow">' +
             '<label>No. of string<select class="inp-nstring"></select></label>' +
-            '<a class="btn-act" href="#/p/' + p.id + '/strings/' + inv.id + '">⚡ STRING TEST ›</a>' +
+            '<a class="btn-act" href="#/p/' + p.id + '/strings/' + inv.id + '">' + ico("zap") + 'String test</a>' +
           '</div>' +
-          '<a class="btn-act secondary" href="#/p/' + p.id + '/ac/' + inv.id + '">∿ AC TEST ›</a>' +
+          '<a class="btn-act secondary" href="#/p/' + p.id + '/ac/' + inv.id + '">' + ico("wave") + 'AC test</a>' +
           '<div class="hint inv-prog">' + invProgress(p, inv) + '</div>' +
           '<div class="attach-list" data-role="photos"></div>' +
         '</div>';
@@ -2234,7 +2351,7 @@
       list.innerHTML = "";
       count();
       if(!p.inverters.length){
-        list.innerHTML = emptyState('No inverters added yet.<br>Tap “ADD INVERTER” — then set the number of strings and tap STRING TEST.');
+        list.innerHTML = emptyState('No inverters added yet.<br>Tap “Add inverter”, then set the number of strings and tap String test.');
         return;
       }
       p.inverters.forEach(function(inv, i){ list.appendChild(card(inv, i)); });
@@ -2257,8 +2374,8 @@
     root.innerHTML =
       '<section class="card test-toolbar">' +
         '<label>Inverter<select id="invPick">' + opts + '</select></label>' +
-        '<div class="seg"><a class="' + (mode === "strings" ? "on" : "") + '" href="#/p/' + p.id + '/strings/' + inv.id + '">⚡ String test</a>' +
-        '<a class="' + (mode === "ac" ? "on" : "") + '" href="#/p/' + p.id + '/ac/' + inv.id + '">∿ AC test</a></div>' +
+        '<div class="seg"><a class="' + (mode === "strings" ? "on" : "") + '" href="#/p/' + p.id + '/strings/' + inv.id + '">' + ico("zap") + 'String test</a>' +
+        '<a class="' + (mode === "ac" ? "on" : "") + '" href="#/p/' + p.id + '/ac/' + inv.id + '">' + ico("wave") + 'AC test</a></div>' +
       '</section><div id="testBody"></div>';
     $("#invPick", root).addEventListener("change", function(e){ go("p/" + p.id + "/" + mode + "/" + e.target.value); });
     return inv;
@@ -2313,9 +2430,9 @@
       }, function(){ var l = snav.children[idx] && snav.children[idx].querySelector(".sn-l"); if(l){ var s = inv.strings[idx]; l.innerHTML = 'String ' + (idx+1) + (s.mpptNo ? ' <em>· MPPT ' + esc(s.mpptNo) + '</em>' : ''); } });
       $("#sform", area).appendChild(form);
       var pager = mk("div", "string-pager");
-      pager.innerHTML = '<button type="button" class="btn-csv" data-d="-1"' + (idx === 0 ? " disabled" : "") + '>◀ Previous</button>' +
+      pager.innerHTML = '<button type="button" class="btn-csv" data-d="-1"' + (idx === 0 ? " disabled" : "") + '>' + ico("left") + 'Previous</button>' +
         '<span class="hint">String ' + (idx+1) + ' of ' + inv.strings.length + '</span>' +
-        '<button type="button" class="btn-act next" data-d="1"' + (idx >= inv.strings.length - 1 ? " disabled" : "") + '>Next ▶</button>';
+        '<button type="button" class="btn-act next" data-d="1"' + (idx >= inv.strings.length - 1 ? " disabled" : "") + '>Next' + ico("right") + '</button>';
       $("#sform", area).appendChild(pager);
       $$("button", pager).forEach(function(b){
         b.addEventListener("click", function(){ idx = Math.max(0, Math.min(inv.strings.length - 1, idx + parseInt(b.getAttribute("data-d"), 10))); ui.strIdx[inv.id] = idx; drawStrings(); window.scrollTo(0, 0); });
@@ -2339,13 +2456,13 @@
       '<label class="skip-isc-row"><input type="checkbox" class="s-skipisc"> RSD/Optimizer installed — Isc, module temp &amp; irradiance not measurable</label>' +
       '<div class="field-row rsd-row"><label>No. of RSD/Optimizer<input type="number" min="0" inputmode="numeric" class="s-nrsd" placeholder="0"></label><div></div></div>' +
       '<div class="voc-isc-grid">' +
-        '<div class="test-col"><div class="test-title" data-role="vocTitle">VOC TEST</div>' +
+        '<div class="test-col"><div class="test-title" data-role="vocTitle">Voc test</div>' +
           '<div class="kv"><span>STC</span><strong data-role="vocStc">—</strong></div>' +
           '<div class="kv"><span>Expected</span><strong data-role="vocExp">—</strong></div>' +
           '<label>Measured (V)<input type="number" step="0.01" inputmode="decimal" enterkeyhint="next" class="s-vocm"></label>' +
           '<div class="kv"><span data-role="vocDiffLabel">% diff</span><strong data-role="vocDiff">—</strong></div>' +
           '<div class="verdict pending" data-role="vocVerdict">—</div></div>' +
-        '<div class="test-col" data-role="iscCol"><div class="test-title" data-role="iscTitle">ISC TEST</div>' +
+        '<div class="test-col" data-role="iscCol"><div class="test-title" data-role="iscTitle">Isc test</div>' +
           '<div class="kv"><span>STC</span><strong data-role="iscStc">—</strong></div>' +
           '<div class="kv"><span>Expected</span><strong data-role="iscExp">—</strong></div>' +
           '<label>Measured (A)<input type="number" step="0.01" inputmode="decimal" enterkeyhint="next" class="s-iscm"></label>' +
@@ -2353,10 +2470,10 @@
           '<div class="verdict pending" data-role="iscVerdict">—</div></div>' +
       '</div>' +
       '<div class="voc-isc-grid" style="margin-top:10px;">' +
-        '<div class="test-col"><div class="test-title">INS. R+ TO GROUND · &gt;20 MΩ</div>' +
+        '<div class="test-col"><div class="test-title">Ins. R+ to ground · &gt;20 MΩ</div>' +
           '<label>Measured (MΩ)<input type="number" step="0.01" inputmode="decimal" enterkeyhint="next" class="s-inspos"></label>' +
           '<div class="verdict pending" data-role="insPosVerdict" style="margin-top:8px;">—</div></div>' +
-        '<div class="test-col"><div class="test-title">INS. R− TO GROUND · &gt;20 MΩ</div>' +
+        '<div class="test-col"><div class="test-title">Ins. R− to ground · &gt;20 MΩ</div>' +
           '<label>Measured (MΩ)<input type="number" step="0.01" inputmode="decimal" enterkeyhint="next" class="s-insneg"></label>' +
           '<div class="verdict pending" data-role="insNegVerdict" style="margin-top:8px;">—</div></div>' +
       '</div>' +
@@ -2389,8 +2506,8 @@
       q(".rsd-row").classList.toggle("hidden", !rsd);
       q(".skip-isc-row").classList.toggle("rsd-active", rsd);
       vocIn.value = rsd ? (s.vocmRsd || "") : (s.vocm || "");
-      q('[data-role="vocTitle"]').innerHTML = 'VOC TEST' + (rsd ? ' · RSD ratio · &gt;90%' : '');
-      q('[data-role="iscTitle"]').innerHTML = 'ISC TEST' + (bif ? ' · BIFACIAL' : '');
+      q('[data-role="vocTitle"]').innerHTML = 'Voc test' + (rsd ? ' · RSD ratio · &gt;90%' : '');
+      q('[data-role="iscTitle"]').innerHTML = 'Isc test' + (bif ? ' · bifacial' : '');
     }
     chk.addEventListener("change", function(e){ s.skipIsc = e.target.checked; dirtyP(); applyMode(); update(); });
 
@@ -2522,7 +2639,7 @@
         '<label>Pac meas. (W)<input type="number" step="1" inputmode="decimal" class="p-pacm"></label>' +
       '</div>' +
       '<div class="field-row"><label>Date<input type="date" class="p-date"></label><label>Time<input type="time" class="p-time"></label></div>' +
-      '<div class="test-col" style="margin-top:8px;"><div class="test-title">AC POWER TEST · accept if AR &gt; 90%</div>' +
+      '<div class="test-col" style="margin-top:8px;"><div class="test-title">AC power test · accept if AR &gt; 90%</div>' +
         '<div class="kv"><span>Temp de-rating factor</span><strong data-role="tempFactor">—</strong></div>' +
         '<div class="kv"><span>Pac expected (W)</span><strong data-role="pacExp">—</strong></div>' +
         '<div class="kv"><span>Actual ratio (AR)</span><strong data-role="ar">—</strong></div>' +
@@ -2552,7 +2669,7 @@
         '<div class="field-row"><label>No. of days<input type="number" min="0" inputmode="numeric" id="ndays"></label><div></div></div>' +
         '<div class="hint" style="margin-top:6px;">Fill in Date and Irradiation for each day — area, efficiency and capacity come from the PV modules and string counts already set up.</div></section>' +
       '<div id="relDays" class="pac-grid"></div>' +
-      '<section class="card"><div class="test-col" id="relPeriod"><div class="test-title">PERIOD VALUE</div>' +
+      '<section class="card"><div class="test-col" id="relPeriod"><div class="test-title">Period value</div>' +
         '<div class="kv"><span>Total irradiation</span><strong id="r_irr">—</strong></div>' +
         '<div class="kv"><span>Total energy yield (kWh)</span><strong id="r_en">—</strong></div>' +
         '<div class="kv"><span>Specific yield (kWh/kWp)</span><strong id="r_sy">—</strong></div>' +
@@ -2585,7 +2702,7 @@
       '<div class="string-head"><span>Day ' + (idx+1) + '</span><span class="badge pending" data-role="badge">PENDING</span></div>' +
       '<div class="field-row"><label>Date<input type="date" class="rd-date"></label>' +
       '<label>Irradiation (kWh/m²)<input type="number" step="0.01" inputmode="decimal" class="rd-irr"></label></div>' +
-      '<div class="test-col" style="margin-top:8px;"><div class="test-title">RELIABILITY · accept if PR &gt; 0.89</div>' +
+      '<div class="test-col" style="margin-top:8px;"><div class="test-title">Reliability · accept if PR &gt; 0.89</div>' +
         '<div class="kv"><span>Energy yield (kWh)</span><input type="number" step="0.01" inputmode="decimal" class="kv-editable rd-energy"></div>' +
         '<div class="kv"><span>Specific yield (kWh/kWp)</span><strong data-role="specificYield">—</strong></div>' +
         '<div class="kv"><span>Performance ratio</span><strong data-role="pr">—</strong></div>' +
@@ -2656,15 +2773,15 @@
 
   PAGES.modules = function(root){
     root.innerHTML =
-      '<button class="btn-primary" id="addMod">+ ADD PV MODULE</button>' +
+      '<button class="btn-primary" id="addMod">' + ico("plus") + '<span>Add PV module</span></button>' +
       '<div class="hint" style="margin:0 4px 10px;">Tap a module to view its specs. These modules are available for every inverter in every project.</div>' +
       '<div class="card filter-card"><div class="field-row three"><label>Brand<select id="mBrand"></select></label>' +
       '<label>Model<select id="mModel"></select></label>' +
       '<label>Type<select id="mType"><option value="">All (mono + bifacial)</option><option value="mono">Mono-facial</option><option value="bif">Bifacial</option></select></label></div>' +
       '<div class="hint" id="mCount" style="margin-top:6px;"></div></div>' +
       '<div id="modList"></div>' +
-      '<div class="csv-row"><button class="btn-csv" id="expMod">⭳ Export CSV</button><button class="btn-csv" id="shMod">📤 Share CSV</button><button class="btn-csv" id="impMod">⭱ Import CSV / Excel</button></div>' +
-      '<div class="csv-row" style="margin-top:8px;"><button class="btn-csv" id="dedupMod">🧹 Remove duplicates</button></div>' +
+      '<div class="csv-row"><button class="btn-csv" id="expMod">' + ico("download") + 'Export CSV</button><button class="btn-csv" id="shMod">' + ico("share") + 'Share CSV</button><button class="btn-csv" id="impMod">' + ico("upload") + 'Import CSV / Excel</button></div>' +
+      '<div class="csv-row" style="margin-top:8px;"><button class="btn-csv" id="dedupMod">' + ico("eraser") + 'Remove duplicates</button></div>' +
       '<div class="hint" style="margin-top:6px;">CSV columns: make, model, bifacial, bifaciality, pmp, vmp, imp, voc, isc, eff, maxsysv, fuse, tcpmax, tcvoc, tcisc, len, wid, dep, area. Export first to get a template to edit in Excel.</div>';
     var mBrand = $("#mBrand", root), mModel = $("#mModel", root), mType = $("#mType", root);
     if(ui.modBrand === undefined){ ui.modBrand = ""; ui.modModel = ""; ui.modType = ""; }
@@ -2737,12 +2854,12 @@
 
   PAGES.invmodels = function(root){
     root.innerHTML =
-      '<button class="btn-primary" id="addIM">+ ADD INVERTER MODEL</button>' +
+      '<button class="btn-primary" id="addIM">' + ico("plus") + '<span>Add inverter model</span></button>' +
       '<div class="card filter-card"><div class="field-row"><label>Brand<select id="fBrand"></select></label>' +
       '<label>Search model<input type="search" id="fSearch" placeholder="e.g. SG110"></label></div><div class="hint" id="fCount" style="margin-top:6px;"></div></div>' +
       '<div id="imList"></div>' +
-      '<div class="csv-row"><button class="btn-csv" id="expIM">⭳ Export CSV</button><button class="btn-csv" id="shIM">📤 Share CSV</button><button class="btn-csv" id="impIM">⭱ Import CSV / Excel</button></div>' +
-      '<div class="csv-row" style="margin-top:8px;"><button class="btn-csv" id="dedupIM">🧹 Remove duplicates</button></div>' +
+      '<div class="csv-row"><button class="btn-csv" id="expIM">' + ico("download") + 'Export CSV</button><button class="btn-csv" id="shIM">' + ico("share") + 'Share CSV</button><button class="btn-csv" id="impIM">' + ico("upload") + 'Import CSV / Excel</button></div>' +
+      '<div class="csv-row" style="margin-top:8px;"><button class="btn-csv" id="dedupIM">' + ico("eraser") + 'Remove duplicates</button></div>' +
       '<div class="hint" style="margin-top:6px;">CSV columns: make, model, ratedac, ratedv, freq, eff, maxout, maxvin, mpptmin, mpptmax, maxcurmppt, nmppt, ninputs.</div>';
     var brandSel = $("#fBrand", root), search = $("#fSearch", root);
     function fillBrands(){
@@ -3679,7 +3796,7 @@
       if(changed && !r.pid && (r.page === "home" || r.page === "account" || r.page === "modules" || r.page === "invmodels")) render();
       if(manual === true || changed){
         if(sy().lastError) toast("Sync problem: " + sy().lastError);
-        else toast("Synced ☁  ↑" + stats.up + "  ↓" + stats.down + (stats.conflict ? "  · " + stats.conflict + " conflict copy saved" : "") + (stats.missing ? "  · " + stats.missing + " file(s) missing" : ""));
+        else toast("Synced  ↑" + stats.up + "  ↓" + stats.down + (stats.conflict ? "  · " + stats.conflict + " conflict copy saved" : "") + (stats.missing ? "  · " + stats.missing + " file(s) missing" : ""));
       }
       if(Sync.again){ Sync.again = false; scheduleSync(1500); }
     });
@@ -3709,9 +3826,9 @@
     if(!sbReady()) return '<span class="badc">Server not set up yet</span> — open “Data server” below.';
     if(!signedIn()) return 'Not logged in. Data is only on this device.';
     var t = 'Logged in as <b>' + esc(sy().email || "") + '</b><br>';
-    if(Sync.busy) t += '☁ Syncing…';
-    else if(sy().lastError) t += '<span class="badc">⚠ ' + esc(sy().lastError) + '</span>';
-    else t += sy().last ? '☁ Last sync: ' + esc(new Date(sy().last).toLocaleString()) : '☁ Not synced yet';
+    if(Sync.busy) t += 'Syncing…';
+    else if(sy().lastError) t += '<span class="badc">' + esc(sy().lastError) + '</span>';
+    else t += sy().last ? 'Last sync: ' + esc(new Date(sy().last).toLocaleString()) : 'Not synced yet';
     return t;
   }
   function refreshAccountUI(){
@@ -3775,7 +3892,7 @@
       '<section class="card"><div class="section-head"><h2>Cloud account</h2></div>' +
         '<div id="acctStatus" class="acct-status"></div>' +
         (inn
-          ? '<div class="csv-row" style="margin-top:12px;"><button class="btn-act" id="syncNowBtn" style="flex:1;">☁ Sync now</button><button class="btn-csv" id="logoutBtn" style="flex:1;">Log out</button></div>' +
+          ? '<div class="csv-row" style="margin-top:12px;"><button class="btn-act" id="syncNowBtn" style="flex:1;">' + ico("cloud") + 'Sync now</button><button class="btn-csv" id="logoutBtn" style="flex:1;">Log out</button></div>' +
             '<label class="skip-isc-row" style="margin-top:12px;"><input type="checkbox" id="autoSync"> Auto-sync when online</label>' +
             '<div class="hint">Projects, photos, libraries, logo and company name follow your account — log in on another phone or PC to get the same data. The app still works offline; it syncs when the internet is back.</div>'
           : '<div class="field-stack" style="margin-top:12px;"><label>' + (prov === "webdav" ? 'WebDAV username' : 'Email') + '<input type="' + (prov === "webdav" ? 'text' : 'email') + '" id="acEmail" autocomplete="username" placeholder="' + (prov === "webdav" ? 'username' : 'you@email.com') + '"></label>' +
@@ -3909,7 +4026,7 @@
   }
   function updateCardHTML(){
     return '<section class="card upd-card"><div class="upd-info"><b>App version</b><span>v' + esc(window.__VERSION__ || "?") + ' · build ' + curBuild() + (runningDownloaded() ? ' · updated' : '') + '</span></div>' +
-      '<div class="upd-actions"><button class="btn-load" id="updBtn">⟳ CHECK FOR UPDATE</button>' + (runningDownloaded() ? '<button class="link-btn" id="updBack">Use installed version</button>' : '') + '</div></section>';
+      '<div class="upd-actions"><button class="btn-load" id="updBtn">' + ico("refresh") + 'Check for update</button>' + (runningDownloaded() ? '<button class="link-btn" id="updBack">Use installed version</button>' : '') + '</div></section>';
   }
   function bindUpdateCard(root){
     var b = $("#updBtn", root); if(b) b.addEventListener("click", updateApp);
@@ -4023,17 +4140,17 @@
       if(bif && String(s.rearIrr).trim() !== "") h += kvs("Rear irradiance (W/m²)", s.rearIrr);
     }
     h += '</div><div class="voc-isc-grid">' +
-      '<div class="test-col"><div class="test-title">VOC TEST' + (rsd ? ' · RSD ratio · &gt;90%' : '') + '</div>' +
+      '<div class="test-col"><div class="test-title">Voc test' + (rsd ? ' · RSD ratio · &gt;90%' : '') + '</div>' +
         kvs("STC", rsd ? "N/A" : fmt(c.vocStc, 2)) + kvs("Expected", fmt(c.vocExp, 2)) + kvs("Measured", rsd ? s.vocmRsd : s.vocm) +
         kvs(rsd ? "Ratio" : "% diff", rsd ? (c.vocExp && c.vocDiff !== null ? fmt((c.vocDiff + 1) * 100, 1) + "%" : "—") : fmtPct(c.vocDiff)) +
         '<div class="verdict ' + c.vocVerdict + '">' + (c.vocVerdict === "skip" ? "N/A" : c.vocVerdict.toUpperCase()) + '</div></div>' +
-      '<div class="test-col"><div class="test-title">ISC TEST' + (bif ? ' · BIFACIAL' : '') + '</div>' +
+      '<div class="test-col"><div class="test-title">Isc test' + (bif ? ' · bifacial' : '') + '</div>' +
         kvs("STC", rsd ? "N/A" : fmt(c.iscStc, 2)) + kvs("Expected", rsd ? "N/A" : fmt(c.iscExp, 2)) + kvs("Measured", rsd ? "N/A" : s.iscm) +
         kvs("% diff", rsd ? "N/A" : fmtPct(c.iscDiff)) +
         '<div class="verdict ' + c.iscVerdict + '">' + (c.iscVerdict === "skip" ? "N/A" : c.iscVerdict.toUpperCase()) + '</div></div>' +
-      '<div class="test-col"><div class="test-title">INS. R+ TO GROUND · &gt;20 MΩ</div>' + kvs("Measured (MΩ)", s.inspos) +
+      '<div class="test-col"><div class="test-title">Ins. R+ to ground · &gt;20 MΩ</div>' + kvs("Measured (MΩ)", s.inspos) +
         '<div class="verdict ' + c.insPosVerdict + '">' + c.insPosVerdict.toUpperCase() + '</div></div>' +
-      '<div class="test-col"><div class="test-title">INS. R− TO GROUND · &gt;20 MΩ</div>' + kvs("Measured (MΩ)", s.insneg) +
+      '<div class="test-col"><div class="test-title">Ins. R− to ground · &gt;20 MΩ</div>' + kvs("Measured (MΩ)", s.insneg) +
         '<div class="verdict ' + c.insNegVerdict + '">' + c.insNegVerdict.toUpperCase() + '</div></div>' +
       '</div>';
     if((s.remark || "").trim()) h += '<div class="rp-remark"><b>Remarks:</b> ' + esc(s.remark).replace(/\n/g, "<br>") + '</div>';
@@ -4095,7 +4212,7 @@
             var c = computePacTest(p, inv, t);
             out += '<div class="string-card"><div class="string-head"><span>Test ' + (ti+1) + '</span><span class="badge ' + c.verdict + '">' + c.verdict.toUpperCase() + '</span></div>' +
               '<div class="rp-inputs">' + kvs("Irradiance (W/m²)", t.irr) + kvs("Module temp (°C)", t.temp) + kvs("Pac measured (W)", t.pacm) + kvs("Date", t.date) + kvs("Time", t.time) + '</div>' +
-              '<div class="test-col"><div class="test-title">AC POWER TEST · accept if AR &gt; 90%</div>' +
+              '<div class="test-col"><div class="test-title">AC power test · accept if AR &gt; 90%</div>' +
               kvs("Temp de-rating factor", fmt(c.tempFactor, 4)) + kvs("Pac expected (W)", fmt(c.pacExp, 1)) + kvs("Actual ratio (AR)", c.ar === null ? "—" : fmt(c.ar, 1) + "%") +
               '<div class="verdict ' + c.verdict + '">' + c.verdict.toUpperCase() + '</div></div></div>';
           });
@@ -4154,7 +4271,7 @@
     root.innerHTML =
       '<div class="noprint preview-bar"><div class="seg wrap">' + modes.map(function(m){
         return '<button type="button" data-m="' + m[0] + '" class="' + (ui.previewMode === m[0] ? "on" : "") + '">' + m[1] + '</button>'; }).join("") + '</div>' +
-      '<button class="btn-primary printbtn" id="doPrint">🖶 Print / Save as PDF</button>' +
+      '<button class="btn-primary printbtn" id="doPrint">' + ico("printer") + 'Print / Save as PDF</button>' +
       '<div class="hint">On Chrome choose “Save as PDF” as destination. Test factors and RSD voltage are not printed.</div></div>' +
       '<div id="rpHost"></div>';
     function draw(){ $("#rpHost", root).innerHTML = buildReportHTML(p, ui.previewMode); $$(".seg button", root).forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-m") === ui.previewMode); }); }
@@ -4173,16 +4290,16 @@
         '<div class="summary-row"><span>Accepted</span><strong class="ok">' + st.acc + '</strong></div>' +
         '<div class="summary-row"><span>Rejected</span><strong class="bad">' + st.rej + '</strong></div></section>' +
       '<section class="card"><div class="section-head"><h2>PDF report</h2></div><div class="tile-grid two">' +
-        tile("p/" + p.id + "/preview/all", "🖶", "Full report", "preview + PDF") +
-        tile("p/" + p.id + "/preview/strings", "⚡", "String test only", "") +
-        tile("p/" + p.id + "/preview/pac", "∿", "AC test only", "") +
-        tile("p/" + p.id + "/preview/reliability", "☀", "Reliability only", "") + '</div></section>' +
+        tile("p/" + p.id + "/preview/all", "printer", "Full report", "preview + PDF") +
+        tile("p/" + p.id + "/preview/strings", "zap", "String test only", "") +
+        tile("p/" + p.id + "/preview/pac", "wave", "AC test only", "") +
+        tile("p/" + p.id + "/preview/reliability", "sun", "Reliability only", "") + '</div></section>' +
       '<section class="card"><div class="section-head"><h2>Save &amp; share</h2></div><div class="csv-row">' +
-        '<button class="btn-csv" id="xJson">⭳ Export project (.json)</button><button class="btn-csv" id="xShare">📤 Share project (.json)</button>' +
-        '<button class="btn-csv" id="xZip">💾 Project folder (.zip)</button></div>' +
+        '<button class="btn-csv" id="xJson">' + ico("download") + 'Export project (.json)</button><button class="btn-csv" id="xShare">' + ico("share") + 'Share project (.json)</button>' +
+        '<button class="btn-csv" id="xZip">' + ico("archive") + 'Project folder (.zip)</button></div>' +
         '<div class="hint" style="margin-top:8px;">The .json carries the project and the libraries, so it can be loaded on the other platform (phone ⇄ PC) with “Import file”. The .zip has report.json plus every photo/drawing sorted into folders.</div>' +
-        '<div class="csv-row" style="margin-top:10px;"><button class="btn-csv" id="xImport">⭱ Import file (.json)</button></div></section>' +
-      '<section class="card"><div class="section-head"><h2>Danger zone</h2></div><button class="btn-csv danger-btn" id="xDel">✕ Delete this project</button></section>';
+        '<div class="csv-row" style="margin-top:10px;"><button class="btn-csv" id="xImport">' + ico("upload") + 'Import file (.json)</button></div></section>' +
+      '<section class="card"><div class="section-head"><h2>Danger zone</h2></div><button class="btn-csv danger-btn" id="xDel">' + ico("trash") + 'Delete this project</button></section>';
     $("#xJson", root).addEventListener("click", function(){ exportProjectJson(false); });
     $("#xShare", root).addEventListener("click", function(){ exportProjectJson(true); });
     $("#xZip", root).addEventListener("click", exportProjectZip);
@@ -4305,6 +4422,7 @@
       else open.classList.add("hidden");
     });
 
+    hydrateIcons(document);
     bindLightbox();
     $("#saveModuleBtn").addEventListener("click", saveModule);
     $("#saveInverterBtn").addEventListener("click", saveInverterModal);
