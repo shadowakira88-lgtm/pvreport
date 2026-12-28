@@ -34,9 +34,10 @@ create policy "own settings" on public.pv_settings
 
 
 -- 2b) Table privileges (newer Supabase projects do not grant these automatically)
-grant usage on schema public to authenticated;
-grant select, insert, update, delete on public.pv_projects to authenticated;
-grant select, insert, update, delete on public.pv_settings to authenticated;
+grant usage on schema public to anon, authenticated;
+grant all on public.pv_projects to authenticated;
+grant all on public.pv_settings to authenticated;
+alter default privileges in schema public grant all on tables to authenticated;
 
 -- 3) Private storage bucket for photos / drawings ------------------------
 insert into storage.buckets (id, name, public)
@@ -62,3 +63,6 @@ drop policy if exists "pv files delete" on storage.objects;
 create policy "pv files delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'pv-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 4) Refresh the API schema cache
+notify pgrst, 'reload schema';
