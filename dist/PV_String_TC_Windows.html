@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0F0F10">
 <title>PV String T&amp;C Windows</title>
 <script>try{var __th=JSON.parse(localStorage.getItem("pv_theme")||"null");if(__th){var __s=document.documentElement.style;__s.setProperty("--accent",__th.a);__s.setProperty("--accent-deep",__th.d);__s.setProperty("--accent-soft",__th.s);}}catch(e){}</script>
-<script>window.__VERSION__ = "3.0.0"; window.__BUILD__ = 2612281206; window.__SWAPPING = false;</script>
+<script>window.__VERSION__ = "3.1.0"; window.__BUILD__ = 2612281423; window.__SWAPPING = false;</script>
 <script>
 /* Update bootstrap: if the app downloaded a newer build ("Update app" button), run that instead of the installed one.
    Data lives in IndexedDB of the same origin, so it is untouched. If the new build fails to start once, fall back automatically. */
@@ -823,6 +823,18 @@
 </div>
 
 <!-- Confirm -->
+<div class="modal-backdrop hidden" id="switchBackdrop">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><h2>Different account</h2></div>
+    <p id="switchMsg" style="margin:0 0 6px; font-size:14px; line-height:1.45;"></p>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
+      <button class="modal-save" id="switchKeep" style="margin-top:0; min-height:46px;">Keep projects and upload to this account</button>
+      <button class="btn-csv" id="switchClear" style="min-height:46px;">Save a backup, then clear this device</button>
+      <button class="btn-csv" id="switchCancel" style="min-height:46px;">Cancel</button>
+    </div>
+    <p class="hint" style="margin-top:12px;">The backup is a .json file. To restore it in any account: Home, Load project, then pick the file.</p>
+  </div>
+</div>
 <div class="modal-backdrop hidden" id="confirmBackdrop">
   <div class="modal" style="max-width:400px;">
     <div class="modal-head"><h2>Please confirm</h2></div>
@@ -3810,6 +3822,32 @@ var ICON_P={"plus":"<path d=\"M224,128a12,12,0,0,1-12,12H140v72a12,12,0,0,1-24,0
     clearTimeout(Sync.timer);
     Sync.timer = setTimeout(function(){ syncNow(false); }, ms === undefined ? 6000 : ms);
   }
+  var _switchResolve = null;
+  function switchChoice(n){
+    return new Promise(function(resolve){
+      _switchResolve = resolve;
+      $("#switchMsg").textContent = "This is a different account from the one used before, and this device holds " + n + " project" + (n === 1 ? "" : "s") + ". Keep them and upload into this account, or clear the device first (a backup file is saved before clearing).";
+      showModal("switchBackdrop");
+    });
+  }
+  function closeSwitch(v){ hideModal("switchBackdrop"); if(_switchResolve){ var r = _switchResolve; _switchResolve = null; r(v); } }
+  function clearLocalProjects(){
+    var ids = app.projects.map(function(e){ return e.id; });
+    ids.forEach(function(id){ delete projects[id]; delete dirtyProj[id]; });
+    app.projects = []; app.tombstones = {}; app.syncMeta = {}; app.syncHash = {}; app.settingsSynced = 0; appDirty = true;
+    P = null;
+    return Promise.all(ids.map(function(id){ return Store.del(PROJ_PREFIX + id); })).then(flush);
+  }
+  function backupAllAsync(){
+    return flush().then(function(){ return Promise.all(app.projects.map(function(e){ return loadProject(e.id); })); }).then(function(list){
+      var obj = { kind: "pv-tc-backup-v2", exported: new Date().toISOString(), platform: PLATFORM,
+        app: { logo: app.logo, company: app.company, moduleLibrary: app.moduleLibrary, inverterModelLibrary: app.inverterModelLibrary, deletedPresetInverterIds: app.deletedPresetInverterIds },
+        projects: list.filter(Boolean) };
+      var name = "pv-tc-backup-" + todayStr() + "-before-switch.json";
+      downloadBlob(new Blob([JSON.stringify(obj)], { type: "application/json" }), name);
+      return name;
+    });
+  }
   function resetSyncState(){
     // called when logging into a different account: files/rows of the old account do not exist in the new one
     app.syncMeta = {}; app.syncHash = {}; app.tombstones = {}; app.settingsSynced = 0;
@@ -3953,14 +3991,18 @@ var ICON_P={"plus":"<path d=\"M224,128a12,12,0,0,1-12,12H140v72a12,12,0,0,1-24,0
         PV().auth(kind, email, pw).then(function(j){
           if(j.confirm){ toast("Account created. Check your email and confirm it, then log in."); return; }
           var newUid = j.uid, oldUid = sy().uid;
-          var proceed = (oldUid && newUid && oldUid !== newUid && app.projects.length)
-            ? confirmBox("This is a different account from the one used before. The projects on this device will be uploaded into this new account. Continue?", "Continue", false)
-            : Promise.resolve(true);
-          return proceed.then(function(ok){
-            if(!ok) return;
-            var changed = oldUid && newUid && oldUid !== newUid;
-            applySession(j, email);
-            return (changed ? resetSyncState() : Promise.resolve()).then(persistApp).then(function(){ render(); return syncNow(true); });
+          var changed = !!(oldUid && newUid && oldUid !== newUid);
+          var choice = (changed && app.projects.length) ? switchChoice(app.projects.length) : Promise.resolve("keep");
+          return choice.then(function(c){
+            if(!c) return;
+            var pre = Promise.resolve();
+            if(c === "clear"){
+              pre = backupAllAsync().then(function(name){ toast("Backup saved: " + name); return new Promise(function(r){ setTimeout(r, 900); }); }).then(clearLocalProjects);
+            }
+            return pre.then(function(){
+              applySession(j, email);
+              return (changed ? resetSyncState() : Promise.resolve()).then(persistApp).then(function(){ location.hash = "#/"; render(); return syncNow(true); });
+            });
           });
         }).catch(function(e){ toast((e && e.message) || "Could not reach the server."); });
       }
@@ -4412,7 +4454,7 @@ var ICON_P={"plus":"<path d=\"M224,128a12,12,0,0,1-12,12H140v72a12,12,0,0,1-24,0
       bd.addEventListener("click", function(e){
         if(e.target !== bd) return;
         if(bd.id === "confirmBackdrop"){ closeConfirm(false); return; }
-        if(bd.id === "filenamePromptBackdrop") return;   // must answer
+        if(bd.id === "filenamePromptBackdrop" || bd.id === "switchBackdrop") return;   // must answer
         bd.classList.add("hidden");
       });
     });
@@ -4429,6 +4471,9 @@ var ICON_P={"plus":"<path d=\"M224,128a12,12,0,0,1-12,12H140v72a12,12,0,0,1-24,0
     bindLightbox();
     $("#saveModuleBtn").addEventListener("click", saveModule);
     $("#saveInverterBtn").addEventListener("click", saveInverterModal);
+    $("#switchKeep").addEventListener("click", function(){ closeSwitch("keep"); });
+    $("#switchClear").addEventListener("click", function(){ closeSwitch("clear"); });
+    $("#switchCancel").addEventListener("click", function(){ closeSwitch(null); });
     $("#confirmOk").addEventListener("click", function(){ closeConfirm(true); });
     $("#confirmCancel").addEventListener("click", function(){ closeConfirm(false); });
     $("#filenamePromptOk").addEventListener("click", function(){

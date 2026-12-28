@@ -1,5 +1,5 @@
 {
- "version": "3.0.0",
- "build": 2612281206,
- "notes": "Rekaan baharu: lebih kemas dan senyap, ikon baharu (Windows garisan nipis, Android pepejal), fon Inter dan Geist Mono, teks tidak lagi huruf besar semua."
+ "version": "3.1.0",
+ "build": 2612281423,
+ "notes": "Log in ke akaun lain: pilih simpan dan naikkan, atau backup dahulu kemudian kosongkan peranti."
 }

@@ -1,7 +1,7 @@
 {
   "name": "pv-string-tc",
   "productName": "PV String TC",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "PV String T&C report app (MNA Green Tech)",
   "main": "main.js",
   "scripts": {
