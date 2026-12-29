@@ -1,5 +1,5 @@
 {
- "version": "3.1.0",
- "build": 2612281423,
- "notes": "Log in ke akaun lain: pilih simpan dan naikkan, atau backup dahulu kemudian kosongkan peranti."
+ "version": "3.1.1",
+ "build": 2612291218,
+ "notes": "Betulkan: projek yang dipulihkan daripada backup tidak lagi hilang selepas sync."
 }
